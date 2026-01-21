@@ -336,7 +336,7 @@ export async function getObsidianDebugInfo(app: App) {
     const plugins = app.plugins.plugins;
 
     return {
-        ...await getSystemInfo(),
+        ...(await getSystemInfo()),
         // This entry is not in Obsidian's built-in "Show debug info" command
         'Use [[Wikilinks]]': app.vault.getConfig('useMarkdownLinks'),
         // This entry is not in Obsidian's built-in "Show debug info" command.

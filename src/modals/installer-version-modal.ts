@@ -36,7 +36,7 @@ export class InstallerVersionModal extends PDFPlusModal {
         this.contentEl.createDiv('modal-button-container', (el) => {
             const downloadUrl = 'https://obsidian.md/download';
             new ButtonComponent(el)
-                .setButtonText('Get installer from obsidian.md')
+                .setButtonText(this.t("Get installer from obsidian.md"))
                 .setTooltip(downloadUrl)
                 .setCta()
                 .onClick(() => {
@@ -45,7 +45,7 @@ export class InstallerVersionModal extends PDFPlusModal {
 
             const helpUrl = 'https://help.obsidian.md/Getting+started/Update+Obsidian#Installer%20updates';
             new ButtonComponent(el)
-                .setButtonText('What is "installer update"? (help.obsidian.md)')
+                .setButtonText(this.t("What is \"installer update\"? (help.obsidian.md)"))
                 .setTooltip(helpUrl)
                 .onClick(() => {
                     window.open(helpUrl);

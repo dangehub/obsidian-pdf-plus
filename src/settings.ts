@@ -831,7 +831,9 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 		return this.addSetting(settingName)
 			.addText((text) => {
 				text.setValue('' + this.plugin.settings[settingName])
-					.setPlaceholder('' + DEFAULT_SETTINGS[settingName])
+					.setPlaceholder(this.plugin.t("{value0}", {
+                    value0: DEFAULT_SETTINGS[settingName]
+                }))
 					.then((text) => text.inputEl.type = 'number')
 					.onChange(async (value) => {
 						// @ts-ignore
@@ -1097,7 +1099,9 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			'lucide-heart',
 			({ iconEl }) => postProcessIcon(iconEl)
 		)
-			.setDesc('If you find PDF++ helpful, please consider supporting the development to help me keep this plugin alive.\n\nIf you prefer PayPal, please make donations via Ko-fi. Thank you!')
+			.setDesc(this.plugin.t(
+            "If you find PDF++ helpful, please consider supporting the development to help me keep this plugin alive.\n\nIf you prefer PayPal, please make donations via Ko-fi. Thank you!"
+        ))
 			.then((setting) => {
 				const infoEl = setting.infoEl;
 				const iconEl = setting.settingEl.firstElementChild;
@@ -1116,21 +1120,21 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			})
 			.addButton((button) => {
 				button
-					.setButtonText('GitHub Sponsors')
+					.setButtonText(this.plugin.t("GitHub Sponsors"))
 					.onClick(() => {
 						open('https://github.com/sponsors/RyotaUshio');
 					});
 			})
 			.addButton((button) => {
 				button
-					.setButtonText('Buy Me a Coffee')
+					.setButtonText(this.plugin.t("Buy Me a Coffee"))
 					.onClick(() => {
 						open('https://www.buymeacoffee.com/ryotaushio');
 					});
 			})
 			.addButton((button) => {
 				button
-					.setButtonText('Ko-fi')
+					.setButtonText(this.plugin.t("Ko-fi"))
 					.onClick(() => {
 						open('https://ko-fi.com/ryotaushio');
 					});
@@ -1155,7 +1159,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 		let previousColor = color;
 		return this.addSetting()
 			.addText((text) => {
-				text.setPlaceholder('Color name (case-insensitive)')
+				text.setPlaceholder(this.plugin.t("Color name (case-insensitive)"))
 					.then((text) => {
 						text.inputEl.size = text.inputEl.placeholder.length;
 						setTooltip(text.inputEl, 'Color name (case-insensitive)');
@@ -1163,7 +1167,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 					.setValue(name)
 					.onChange(async (newName) => {
 						if (newName in colors) {
-							new Notice('This color name is already used.');
+							new Notice(this.plugin.t("This color name is already used."));
 							text.inputEl.addClass('error');
 							return;
 						}
@@ -1202,7 +1206,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			})
 			.addExtraButton((button) => {
 				button.setIcon('rotate-ccw')
-					.setTooltip('Return to previous color')
+					.setTooltip(this.plugin.t("Return to previous color"))
 					.onClick(async () => {
 						color = previousColor;
 						colors[name] = color;
@@ -1213,7 +1217,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			})
 			.addExtraButton((button) => {
 				button.setIcon('trash')
-					.setTooltip('Delete')
+					.setTooltip(this.plugin.t("Delete"))
 					.onClick(async () => {
 						if (this.plugin.settings.defaultColor === name) {
 							this.plugin.settings.defaultColor = '';
@@ -1312,7 +1316,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			})
 			.addExtraButton((button) => {
 				button.setIcon('trash')
-					.setTooltip('Delete')
+					.setTooltip(this.plugin.t("Delete"))
 					.onClick(async () => {
 						if (items.length === 1) {
 							new Notice(configs.delete.deleteLastMessage);
@@ -1387,7 +1391,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 
 	addHotkeySettingButton(setting: Setting, query?: string) {
 		setting.addButton((button) => {
-			button.setButtonText('Open hotkeys settings')
+			button.setButtonText(this.plugin.t("Open hotkeys settings"))
 				.onClick(() => {
 					this.plugin.openHotkeySettingTab(query);
 				});
@@ -1397,7 +1401,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 	addPagePreviewSettingButton(setting: Setting) {
 		return setting
 			.addButton((button) => {
-				button.setButtonText('Open page preview settings')
+				button.setButtonText(this.plugin.t("Open page preview settings"))
 					.onClick(() => {
 						this.app.setting.openTabById('page-preview');
 					});
@@ -1471,7 +1475,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 
 		setting.addExtraButton((button) => {
 			button
-				.setTooltip('Reset')
+				.setTooltip(this.plugin.t("Reset"))
 				.setIcon('rotate-ccw')
 				.onClick(() => {
 					values.length = 0;
@@ -1507,7 +1511,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 					for (const category of remainingCategories) {
 						dropdown.addOption(category, displayNames[category]);
 					}
-					if (i > 0) dropdown.addOption('', 'None');
+					if (i > 0) dropdown.addOption('', this.plugin.t("None"));
 
 					let currentValue: string = values[i] ?? '';
 					if (currentValue && !remainingCategories.includes(currentValue)) {
@@ -1639,7 +1643,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				], setting.descEl);
 			});
 		this.addToggleSetting('enablePDFEdit', () => this.redisplay())
-			.setName('Enable PDF editing')
+			.setName(this.plugin.t("Enable PDF editing"))
 			.then((setting) => {
 				this.renderMarkdown([
 					'PDF++ will not modify PDF files themselves unless you turn on this option. <span style="color: var(--text-warning);">The author assumes no responsibility for any data corruption. Please make sure you have a backup of your files.</span> Also note that PDF++ currently does not support editing encrypted PDFs.',
@@ -1650,8 +1654,10 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				const inputEl = (setting.components[0] as TextComponent).inputEl;
 				inputEl.toggleClass('error', !inputEl.value);
 			})
-				.setName('Annotation author')
-				.setDesc('It must contain at least one character in order to make annotations referenceable & editable within Obsidian.')
+				.setName(this.plugin.t("Annotation author"))
+				.setDesc(this.plugin.t(
+                "It must contain at least one character in order to make annotations referenceable & editable within Obsidian."
+            ))
 				.then((setting) => {
 					const inputEl = (setting.components[0] as TextComponent).inputEl;
 					inputEl.toggleClass('error', !inputEl.value);
@@ -1662,47 +1668,58 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 
 
 		this.addHeading('Backlink highlighting', 'backlink-highlight', 'lucide-highlighter')
-			.setDesc('Annotate PDF files with highlights just by linking to text selection. You can easily copy links to selections using color palette in the toolbar. See the "Color palette" section for the details.')
+			.setDesc(this.plugin.t(
+            "Annotate PDF files with highlights just by linking to text selection. You can easily copy links to selections using color palette in the toolbar. See the \"Color palette\" section for the details."
+        ))
 			.then((setting) => setting.settingEl.addClass('normal-margin-top'));
 		this.addToggleSetting('highlightBacklinks')
-			.setName('Highlight backlinks in PDF viewer')
-			.setDesc('In the PDF viewer, any referenced text will be highlighted for easy identification.');
+			.setName(this.plugin.t("Highlight backlinks in PDF viewer"))
+			.setDesc(this.plugin.t(
+            "In the PDF viewer, any referenced text will be highlighted for easy identification."
+        ));
 		this.addDesc('Try turning off the following options if you experience performance issues.');
 		this.addToggleSetting('highlightBacklinksInEmbed')
-			.setName('Highlight backlinks in PDF embeds');
+			.setName(this.plugin.t("Highlight backlinks in PDF embeds"));
 		this.addToggleSetting('highlightBacklinksInCanvas')
-			.setName('Highlight backlinks in Canvas');
+			.setName(this.plugin.t("Highlight backlinks in Canvas"));
 		this.addToggleSetting('highlightBacklinksInHoverPopover')
-			.setName('Highlight backlinks in hover popover previews');
+			.setName(this.plugin.t("Highlight backlinks in hover popover previews"));
 		this.addDropdownSetting('selectionBacklinkVisualizeStyle', SELECTION_BACKLINK_VISUALIZE_STYLE)
-			.setName('Highlight style')
-			.setDesc('How backlinks to a text selection should be visualized.');
+			.setName(this.plugin.t("Highlight style"))
+			.setDesc(this.plugin.t("How backlinks to a text selection should be visualized."));
 		this.addDropdownSetting('hoverHighlightAction', HOVER_HIGHLIGHT_ACTIONS, () => this.redisplay())
-			.setName('Action when hovering over highlighted text')
+			.setName(this.plugin.t("Action when hovering over highlighted text"))
 			.setDesc(`Easily open backlinks or display a popover preview of it by pressing ${getModifierNameInPlatform('Mod').toLowerCase()} (by default) while hovering over a highlighted text in PDF viewer.`);
 		this.addRequireModKeyOnHoverSetting('pdf-plus');
 		this.addToggleSetting('doubleClickHighlightToOpenBacklink')
-			.setName('Double click highlighted text to open the corresponding backlink');
+			.setName(this.plugin.t("Double click highlighted text to open the corresponding backlink"));
 
 		this.addHeading('How backlinks are opened', 'open-backlink')
 			.setDesc(
-				'Customize how backlinks are opened when '
-				+ (this.plugin.settings.hoverHighlightAction === 'open' ? `${getModifierNameInPlatform('Mod').toLowerCase()}+hovering over or ` : '')
-				+ 'double-clicking highlighted text.'
+				this.plugin.t(
+                    "Customize how backlinks are opened when {value0}double-clicking highlighted text.",
+                    {
+                        value0: (this.plugin.settings.hoverHighlightAction === 'open' ? `${getModifierNameInPlatform('Mod').toLowerCase()}+hovering over or ` : '')
+                    }
+                )
 			);
 		this.addDropdownSetting('paneTypeForFirstMDLeaf', PANE_TYPE, () => this.redisplay())
 			.setName(`How to open the markdown file when no markdown file is opened`);
 		if (this.plugin.settings.paneTypeForFirstMDLeaf === 'left-sidebar' || this.plugin.settings.paneTypeForFirstMDLeaf === 'right-sidebar') {
 			this.addToggleSetting('alwaysUseSidebar')
-				.setName('Always use sidebar to open markdown files from highlighted text')
+				.setName(this.plugin.t("Always use sidebar to open markdown files from highlighted text"))
 				.setDesc(`If turned on, the ${this.plugin.settings.paneTypeForFirstMDLeaf === 'left-sidebar' ? 'left' : 'right'} sidebar will be used whether there is existing markdown tabs or not.`);
 			this.addToggleSetting('singleMDLeafInSidebar')
-				.setName('Don\'t open multiple panes in sidebar')
-				.setDesc('Turn this on if you want to open markdown files in a single pane in the sidebar.');
+				.setName(this.plugin.t("Don't open multiple panes in sidebar"))
+				.setDesc(this.plugin.t(
+                "Turn this on if you want to open markdown files in a single pane in the sidebar."
+            ));
 		}
 		this.addSetting('ignoreExistingMarkdownTabIn')
-			.setName('Ignore existing markdown tabs in...')
-			.setDesc('If some notes are opened in the ignored splits, PDF++ will still open the backlink in the way specified in the previous setting. For example, you might want to ignore the left sidebar if you are pinning a certain note (e.g. daily note) in it.');
+			.setName(this.plugin.t("Ignore existing markdown tabs in..."))
+			.setDesc(this.plugin.t(
+            "If some notes are opened in the ignored splits, PDF++ will still open the backlink in the way specified in the previous setting. For example, you might want to ignore the left sidebar if you are pinning a certain note (e.g. daily note) in it."
+        ));
 		const splits = {
 			'leftSplit': 'Left sidebar',
 			'rightSplit': 'Right sidebar',
@@ -1727,12 +1744,14 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 		}
 
 		this.addToggleSetting('dontActivateAfterOpenMD')
-			.setName('Don\'t move focus to markdown view after opening a backlink')
-			.setDesc('This option will be ignored when you open a link in a tab in the same split as the current tab.');
+			.setName(this.plugin.t("Don't move focus to markdown view after opening a backlink"))
+			.setDesc(this.plugin.t(
+            "This option will be ignored when you open a link in a tab in the same split as the current tab."
+        ));
 
 		this.addHeading('Colors', 'color');
 		this.addSetting('colors')
-			.setName('Highlight colors')
+			.setName(this.plugin.t("Highlight colors"))
 			.then((setting) => this.renderMarkdown([
 				'You can optionally highlight the selection with **a specified color** by appending "&color=`<COLOR NAME>`" to a link text, where `<COLOR NAME>` is one of the colors that you register below. e.g `[[file.pdf#page=1&selection=4,0,5,20&color=red]].` ',
 				'Color names are case-insensitive. ',
@@ -1746,7 +1765,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			.addButton((button) => {
 				button
 					.setIcon('plus')
-					.setTooltip('Add a new color')
+					.setTooltip(this.plugin.t("Add a new color"))
 					.onClick(() => {
 						this.plugin.settings.colors[''] = '#';
 						this.redisplay();
@@ -1758,8 +1777,10 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 		}
 
 		this.addToggleSetting('highlightColorSpecifiedOnly', () => this.redisplay())
-			.setName('Highlight a backlink only if a color is specified')
-			.setDesc('By default, all backlinks are highlighted. If this option is enabled, a backlink will be highlighted only when a color is specified in the link text.');
+			.setName(this.plugin.t("Highlight a backlink only if a color is specified"))
+			.setDesc(this.plugin.t(
+            "By default, all backlinks are highlighted. If this option is enabled, a backlink will be highlighted only when a color is specified in the link text."
+        ));
 
 		if (!this.plugin.settings.highlightColorSpecifiedOnly) {
 			this.addDropdownSetting(
@@ -1768,28 +1789,30 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				(option) => option || 'Obsidian default',
 				() => this.plugin.loadStyle()
 			)
-				.setName('Default highlight color')
-				.setDesc('If no color is specified in link text, this color will be used.');
+				.setName(this.plugin.t("Default highlight color"))
+				.setDesc(this.plugin.t("If no color is specified in link text, this color will be used."));
 		}
 
 		this.addHeading('Backlink indicator bounding rectangles', 'backlink-bounding-rect');
 		this.addToggleSetting('showBoundingRectForBacklinkedAnnot')
-			.setName('Show bounding rectangles for backlinked annotations')
-			.setDesc('Bounding rectangles will be shown for annotations with backlinks.');
+			.setName(this.plugin.t("Show bounding rectangles for backlinked annotations"))
+			.setDesc(this.plugin.t("Bounding rectangles will be shown for annotations with backlinks."));
 
 
 		this.addHeading('Backlink indicator icons', 'backlink-icon')
-			.setDesc('Show icons for text selections, annotations, offsets and rectangular selections with backlinks.');
+			.setDesc(this.plugin.t(
+            "Show icons for text selections, annotations, offsets and rectangular selections with backlinks."
+        ));
 		this.addToggleSetting('showBacklinkIconForSelection')
-			.setName('Show icon for text selection with backlinks');
+			.setName(this.plugin.t("Show icon for text selection with backlinks"));
 		this.addToggleSetting('showBacklinkIconForAnnotation')
-			.setName('Show icon for annotation with backlinks');
+			.setName(this.plugin.t("Show icon for annotation with backlinks"));
 		this.addToggleSetting('showBacklinkIconForOffset')
-			.setName('Show icon for offset backlinks');
+			.setName(this.plugin.t("Show icon for offset backlinks"));
 		this.addToggleSetting('showBacklinkIconForRect')
-			.setName('Show icon for rectangular selection backlinks');
+			.setName(this.plugin.t("Show icon for rectangular selection backlinks"));
 		this.addSliderSetting('backlinkIconSize', 10, 100, 5)
-			.setName('Icon size');
+			.setName(this.plugin.t("Icon size"));
 
 
 		this.addHeading('Rectangular selection embeds', 'rect', 'lucide-box-select')
@@ -1799,36 +1822,48 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				], setting.descEl);
 			});
 		this.addToggleSetting('rectEmbedStaticImage', () => this.redisplay())
-			.setName('Paste as image')
-			.setDesc('By default, rectangular selection embeds are re-rendered every time you open the markdown file, which can slow down the loading time. Turn on this option to replace them with static images and improve the performance.');
+			.setName(this.plugin.t("Paste as image"))
+			.setDesc(this.plugin.t(
+            "By default, rectangular selection embeds are re-rendered every time you open the markdown file, which can slow down the loading time. Turn on this option to replace them with static images and improve the performance."
+        ));
 		if (this.plugin.settings.rectEmbedStaticImage) {
 			this.addDropdownSetting('rectImageFormat', { 'file': 'Create & embed image file', 'data-url': 'Embed as data URL' }, () => this.redisplay())
-				.setName('How to embed the image')
+				.setName(this.plugin.t("How to embed the image"))
 				.then((setting) => this.renderMarkdown([
 					'- "Create & embed image file": Create an image file and embed it in the markdown file. The image file will be saved in the folder you specify in the "Default location for new attachments" setting in the core Obsidian settings.',
 					'- "Embed as data URL": Embed the image as a [data URL](https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/Data_URLs) without creating a file. This option is useful when you don\'t want to mess up your attachment folder. It also helps you make your notes self-contained.',
 				], setting.descEl));
 			if (this.plugin.settings.rectImageFormat === 'file') {
 				this.addDropdownSetting('rectImageExtension', IMAGE_EXTENSIONS)
-					.setName('Image file format');
+					.setName(this.plugin.t("Image file format"));
 			}
 		}
 		this.addToggleSetting('rectFollowAdaptToTheme')
-			.setName('Follow "adapt to theme" setting')
-			.setDesc('If enabled, rectangular selection embeds will be inverted in color when the "Adapt to theme" setting is enabled in the PDF toolbar. This will help you reduce eye strain in dark mode.');
+			.setName(this.plugin.t("Follow \"adapt to theme\" setting"))
+			.setDesc(this.plugin.t(
+            "If enabled, rectangular selection embeds will be inverted in color when the \"Adapt to theme\" setting is enabled in the PDF toolbar. This will help you reduce eye strain in dark mode."
+        ));
 		this.addSliderSetting('rectEmbedResolution', 10, 200, 1)
-			.setName('Rendering resolution')
-			.setDesc('The higher the value, the better the rendering quality, but the longer time it takes to render. The default value is 100.');
+			.setName(this.plugin.t("Rendering resolution"))
+			.setDesc(this.plugin.t(
+            "The higher the value, the better the rendering quality, but the longer time it takes to render. The default value is 100."
+        ));
 		this.addToggleSetting('includeColorWhenCopyingRectLink')
-			.setName('Include the selected color\'s name when copying a link to a rectangular selection')
-			.setDesc('When enabled, the name of the color selected in the color palette will be included in the link text. As a result, the rectangular selection will be highlighted with the specified color in the PDF viewer.');
+			.setName(this.plugin.t(
+            "Include the selected color's name when copying a link to a rectangular selection"
+        ))
+			.setDesc(this.plugin.t(
+            "When enabled, the name of the color selected in the color palette will be included in the link text. As a result, the rectangular selection will be highlighted with the specified color in the PDF viewer."
+        ));
 		this.addToggleSetting('zoomToFitRect')
-			.setName('Zoom to fit rectangular selection when opening link')
+			.setName(this.plugin.t("Zoom to fit rectangular selection when opening link"))
 			.setDesc(createFragment((el) => {
-				el.appendText('When enabled, the PDF viewer will zoom to fit the rectangular selection when you open a link to it. Otherwise, the viewer will keep the current zoom level. ');
-				el.appendText('Note: check out the ');
+				el.appendText(this.plugin.t(
+                    "When enabled, the PDF viewer will zoom to fit the rectangular selection when you open a link to it. Otherwise, the viewer will keep the current zoom level. "
+                ));
+				el.appendText(this.plugin.t("Note: check out the "));
 				el.appendChild(this.createLinkTo('dblclickEmbedToOpenLink'));
-				el.appendText(' option as well.');
+				el.appendText(this.plugin.t(" option as well."));
 			}));
 
 
@@ -1840,14 +1875,14 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				);
 			});
 		this.addToggleSetting('useCallout')
-			.setName('Use PDF++ callouts')
+			.setName(this.plugin.t("Use PDF++ callouts"))
 			.then((setting) => {
 				this.renderMarkdown([
 					'You can also disable this option and choose to use your own custom [CSS snippets](https://help.obsidian.md/Extending+Obsidian/CSS+snippets). See our [README](https://github.com/RyotaUshio/obsidian-pdf-plus?tab=readme-ov-file#css-customization) for the details.'
 				], setting.descEl);
 			});
 		this.addTextSetting('calloutType', undefined, () => this.redisplay())
-			.setName('Callout type name')
+			.setName(this.plugin.t("Callout type name"))
 			.then((setting) => {
 				const type = this.plugin.settings.calloutType;
 				const colorName = Object.keys(this.plugin.settings.colors).first()?.toLowerCase() ?? 'yellow';
@@ -1869,50 +1904,58 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				], setting.descEl);
 			});
 		this.addIconSetting('calloutIcon', true)
-			.setName('Callout icon');
+			.setName(this.plugin.t("Callout icon"));
 
 
 		this.addHeading('PDF toolbar', 'toolbar', 'lucide-palette');
 		this.addToggleSetting('hoverableDropdownMenuInToolbar')
-			.setName('Hoverable dropdown menus')
-			.setDesc('(Not supported on smartphones) When enabled, the dropdown menus (⌄) in the PDF toolbar will be opened by hovering over the icon, and you don\'t need to click it.');
+			.setName(this.plugin.t("Hoverable dropdown menus"))
+			.setDesc(this.plugin.t(
+            "(Not supported on smartphones) When enabled, the dropdown menus (⌄) in the PDF toolbar will be opened by hovering over the icon, and you don't need to click it."
+        ));
 		this.addToggleSetting('zoomLevelInputBoxInToolbar')
-			.setName('Show zoom level box')
-			.setDesc('A input box will be added to the PDF toolbar, which indicated the current zoom level and allows you to set the zoom level by typing a number.');
+			.setName(this.plugin.t("Show zoom level box"))
+			.setDesc(this.plugin.t(
+            "A input box will be added to the PDF toolbar, which indicated the current zoom level and allows you to set the zoom level by typing a number."
+        ));
 
 		this.addHeading('Color palette', 'palette')
-			.setDesc('Clicking a color while selecting a range of text will copy a link to the selection with "&color=..." appended.');
+			.setDesc(this.plugin.t(
+            "Clicking a color while selecting a range of text will copy a link to the selection with \"&color=...\" appended."
+        ));
 		this.addToggleSetting('colorPaletteInToolbar', () => {
 			this.redisplay();
 			this.plugin.loadStyle();
 		})
-			.setName('Show color palette in the toolbar')
-			.setDesc('A color palette will be added to the toolbar of the PDF viewer.');
+			.setName(this.plugin.t("Show color palette in the toolbar"))
+			.setDesc(this.plugin.t("A color palette will be added to the toolbar of the PDF viewer."));
 		if (this.plugin.settings.colorPaletteInToolbar) {
 			this.addToggleSetting('noColorButtonInColorPalette', () => this.plugin.loadStyle())
-				.setName('Show "without specifying color" button in the color palette');
+				.setName(this.plugin.t("Show \"without specifying color\" button in the color palette"));
 			this.addToggleSetting('colorPaletteInEmbedToolbar', () => this.plugin.loadStyle())
-				.setName('Show color palette in PDF embeds as well');
+				.setName(this.plugin.t("Show color palette in PDF embeds as well"));
 			this.addIndexDropdownSetting('defaultColorPaletteItemIndex', ['', ...Object.keys(this.plugin.settings.colors)], (option) => option || 'Don\'t specify')
-				.setName('Default color selected in color palette')
-				.setDesc('This color will be selected in the color palette in a newly opened PDF viewer.');
+				.setName(this.plugin.t("Default color selected in color palette"))
+				.setDesc(this.plugin.t(
+                "This color will be selected in the color palette in a newly opened PDF viewer."
+            ));
 			this.addToggleSetting('syncColorPaletteItem', () => this.redisplay())
-				.setName('Share a single color among all color palettes')
-				.setDesc('If disabled, you can specify a different color for each color palette.');
+				.setName(this.plugin.t("Share a single color among all color palettes"))
+				.setDesc(this.plugin.t("If disabled, you can specify a different color for each color palette."));
 			if (this.plugin.settings.syncColorPaletteItem) {
 				this.addToggleSetting('syncDefaultColorPaletteItem')
-					.setName('Share the color with newly opened color palettes as well');
+					.setName(this.plugin.t("Share the color with newly opened color palettes as well"));
 			}
 			this.addToggleSetting('quietColorPaletteTooltip')
-				.setName('Quiet tooltips in color palette')
+				.setName(this.plugin.t("Quiet tooltips in color palette"))
 				.setDesc(`When disabled${!DEFAULT_SETTINGS.quietColorPaletteTooltip ? ' (default)' : ''}, the tooltip will show the color name as well as the selected copy format and display text format. If enabled, only the color name will be shown.`);
 		}
 
 
 		this.addHeading('Viewer options', 'viewer-option', 'lucide-monitor');
 		this.addSetting('defaultZoomValue')
-			.setName('Default zoom level')
-			.setDesc('This option will be ignored in PDF embeds.')
+			.setName(this.plugin.t("Default zoom level"))
+			.setDesc(this.plugin.t("This option will be ignored in PDF embeds."))
 			.addDropdown((dropdown) => {
 				dropdown
 					.addOptions({
@@ -1931,7 +1974,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			});
 		const toggleCustomZoomLevelSettingVisibility = this.getVisibilityToggler(
 			this.addSetting()
-				.setName('Custom zoom level (%)')
+				.setName(this.plugin.t("Custom zoom level (%)"))
 				.addSlider((slider) => {
 					slider.setLimits(10, 400, 5)
 						.setDynamicTooltip()
@@ -1949,36 +1992,47 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			[ScrollMode.PAGE]: 'In-page',
 			[ScrollMode.WRAPPED]: 'Wrapped',
 		}, () => toggleSpreadModeOnLoadSettingVisibility())
-			.setName('Default scroll mode');
+			.setName(this.plugin.t("Default scroll mode"));
 		const toggleSpreadModeOnLoadSettingVisibility = this.getVisibilityToggler(
 			this.addEnumDropdownSetting('spreadModeOnLoad', {
 				[SpreadMode.NONE]: 'Single page',
 				[SpreadMode.ODD]: 'Two page (odd)',
 				[SpreadMode.EVEN]: 'Two page (even)',
 			})
-				.setName('Default spread mode'),
+				.setName(this.plugin.t("Default spread mode")),
 			() => this.plugin.settings.scrollModeOnLoad !== ScrollMode.WRAPPED
 		);
 		this.addToggleSetting('usePageUpAndPageDown')
-			.setName('Use PageUp/PageDown key to go to previous/next page')
+			.setName(this.plugin.t("Use PageUp/PageDown key to go to previous/next page"))
 			.setDesc(createFragment((el) => {
-				el.appendText('You need to reopen PDF viewers after changing this option. Note that you can achieve the same thing (and even more advanced stuff) using ');
+				el.appendText(this.plugin.t(
+                    "You need to reopen PDF viewers after changing this option. Note that you can achieve the same thing (and even more advanced stuff) using "
+                ));
 				el.appendChild(this.createLinkToHeading('vim', 'Vim keybindings'));
 				el.appendText('.');
 			}));
 
 		this.addHeading('Context menu in PDF viewer', 'context-menu', 'lucide-mouse-pointer-click')
-			.setDesc('(Desktop & tablet only) Customize the behavior of the context menu that pops up when you right-click in the PDF viewer. For mobile users, see also the next section.');
+			.setDesc(this.plugin.t(
+            "(Desktop & tablet only) Customize the behavior of the context menu that pops up when you right-click in the PDF viewer. For mobile users, see also the next section."
+        ));
 		this.addToggleSetting('replaceContextMenu', () => this.redisplay())
-			.setName('Replace the built-in context menu with PDF++\'s custom menu');
+			.setName(this.plugin.t("Replace the built-in context menu with PDF++'s custom menu"));
 		if (!this.plugin.settings.replaceContextMenu) {
 			this.addSetting()
-				.setName('Display text format')
-				.setDesc('You can customize the display text format in the setting "Copied text foramt > Display text format" below.');
+				.setName(this.plugin.t("Display text format"))
+				.setDesc(this.plugin.t(
+                "You can customize the display text format in the setting \"Copied text foramt > Display text format\" below."
+            ));
 		} else {
 			this.addToggleSetting('showContextMenuOnTablet')
-				.setName('Show context menu on tablet devices as well')
-				.setDesc('By default, Obsidian does not show the context menu after text selection on mobile devices, including tablets (iPad, etc.). If you want to show the context menu on tablets, turn this option on. Even if this option is turned off, you copy select the OS-native "Copy" option to run the "' + this.plugin.lib.commands.stripCommandNamePrefix(this.plugin.lib.commands.getCommand('copy-link-to-selection').name) + '" command.');
+				.setName(this.plugin.t("Show context menu on tablet devices as well"))
+				.setDesc(this.plugin.t(
+                "By default, Obsidian does not show the context menu after text selection on mobile devices, including tablets (iPad, etc.). If you want to show the context menu on tablets, turn this option on. Even if this option is turned off, you copy select the OS-native \"Copy\" option to run the \"{value0}\" command.",
+                {
+                    value0: this.plugin.lib.commands.stripCommandNamePrefix(this.plugin.lib.commands.getCommand('copy-link-to-selection').name)
+                }
+            ));
 
 			const modDict = getModifierDictInPlatform();
 			this.addDropdownSetting('showContextMenuOnMouseUpIf', {
@@ -1988,16 +2042,18 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				})),
 				'never': 'Never',
 			})
-				.setName('Show the context menu right after selecting text when...')
+				.setName(this.plugin.t("Show the context menu right after selecting text when..."))
 				.setDesc(createFragment((el) => {
-					el.appendText('If ');
+					el.appendText(this.plugin.t("If "));
 					el.appendChild(this.createLinkToHeading('auto-copy', 'auto-copy'));
-					el.appendText(' is enabled, it will be prioritized and the context menu will not be shown.');
+					el.appendText(this.plugin.t(
+                        " is enabled, it will be prioritized and the context menu will not be shown."
+                    ));
 				}));
 
 			{
 				this.addHeading('Menu items', 'context-menu-items')
-					.setDesc('Customize which menu items to show.');
+					.setDesc(this.plugin.t("Customize which menu items to show."));
 				// .setDesc('Customize which menu items to show in what order.');
 
 				const itemOrSectionName: Record<string, string> = {
@@ -2034,27 +2090,29 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 							})
 							.then((setting) => {
 								if (section.id === 'action') {
-									setting.setDesc('Available only on macOS.');
+									setting.setDesc(this.plugin.t("Available only on macOS."));
 								}
 								else if (section.id === 'write-file' || section.id === 'modify-annotation') {
 									setting.setDesc(createFragment((el) => {
-										el.appendText('Requires ');
+										el.appendText(this.plugin.t("Requires "));
 										el.appendChild(this.createLinkTo('enablePDFEdit', 'PDF editing'));
-										el.appendText(' to be enabled.');
+										el.appendText(this.plugin.t(" to be enabled."));
 									}));
 								}
 								else if (section.id === 'link') {
-									setting.setDesc('"Search on Google Scholar": Available when right-clicking citation links in PDFs.');
+									setting.setDesc(this.plugin.t(
+                                        "\"Search on Google Scholar\": Available when right-clicking citation links in PDFs."
+                                    ));
 								}
 								else if (section.id === 'speech') {
 									setting.setDesc(createFragment((el) => {
-										el.appendText('Requires the ');
-										el.createEl('a', { text: 'Text to Speech', href: 'obsidian://show-plugin?id=obsidian-tts' });
-										el.appendText(' plugin to be enabled.');
+										el.appendText(this.plugin.t("Requires the "));
+										el.createEl('a', { text: this.plugin.t("Text to Speech"), href: 'obsidian://show-plugin?id=obsidian-tts' });
+										el.appendText(this.plugin.t(" plugin to be enabled."));
 									}));
 								}
 								else if (section.id === 'page') {
-									setting.setDesc('Available when right-clicking with no text selected.');
+									setting.setDesc(this.plugin.t("Available when right-clicking with no text selected."));
 								}
 							})
 						// .then((setting) => {
@@ -2099,10 +2157,14 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			this.addProductMenuSetting('writeFileProductMenuConfig', `Add ${this.plugin.settings.selectionBacklinkVisualizeStyle} to file`);
 			this.addProductMenuSetting('annotationProductMenuConfig', 'Copy link to annotation');
 			this.addToggleSetting('updateColorPaletteStateFromContextMenu')
-				.setName('Update color palette from context menu')
+				.setName(this.plugin.t("Update color palette from context menu"))
 				.setDesc(
-					'In the context menu, the items (color, copy format and display text format) set in the color palette are selected by default. If this option is enabled, selecting a menu item will also update the color palette state and hence the default-selected items in the context menu as well.'
-					+ ` Even if this option is enabled, you can prevent the color palette from being updated by holding down the ${getModifierNameInPlatform('Mod')} key while selecting the menu item.`
+					this.plugin.t(
+                        "In the context menu, the items (color, copy format and display text format) set in the color palette are selected by default. If this option is enabled, selecting a menu item will also update the color palette state and hence the default-selected items in the context menu as well.{value0}",
+                        {
+                            value0: ` Even if this option is enabled, you can prevent the color palette from being updated by holding down the ${getModifierNameInPlatform('Mod')} key while selecting the menu item.`
+                        }
+                    )
 				);
 		}
 
@@ -2114,7 +2176,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 
 		this.addHeading('Copying links via hotkeys', 'copy-hotkeys', 'lucide-keyboard');
 		this.addSetting()
-			.setName('Set up hotkeys for copying links')
+			.setName(this.plugin.t("Set up hotkeys for copying links"))
 			.then((setting) => {
 				this.renderMarkdown([
 					'PDF++ offers two commands for quickly copying links via hotkeys.',
@@ -2129,11 +2191,11 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			})
 			.then((setting) => this.addHotkeySettingButton(setting, `${this.plugin.manifest.name}: Copy link`));
 		this.addSetting()
-			.setName('Further workflow enhancements')
+			.setName(this.plugin.t("Further workflow enhancements"))
 			.setDesc(createFragment((el) => {
-				el.appendText('See the ');
+				el.appendText(this.plugin.t("See the "));
 				el.appendChild(this.createLinkToHeading('auto', '"Auto-copy / auto-focus / auto-paste"'));
-				el.appendText(' section below.');
+				el.appendText(this.plugin.t(" section below."));
 			}));
 
 
@@ -2155,16 +2217,28 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			})
 			.then((setting) => this.addHotkeySettingButton(setting));
 		this.addToggleSetting('executeBuiltinCommandForOutline')
-			.setName('Show outline: when the active file is not PDF, run the core Outline plugin\'s "Show outline" command')
-			.setDesc('By turning this on, you can use the same hotkey to show the outline of a markdown file and a PDF file without key conflict.');
+			.setName(this.plugin.t(
+            "Show outline: when the active file is not PDF, run the core Outline plugin's \"Show outline\" command"
+        ))
+			.setDesc(this.plugin.t(
+            "By turning this on, you can use the same hotkey to show the outline of a markdown file and a PDF file without key conflict."
+        ));
 		this.addToggleSetting('closeSidebarWithShowCommandIfExist')
-			.setName('Show outline / show thumbnail: close the sidebar if it is already open')
-			.setDesc('Enabling this will allow you to use the same hotkey to close the sidebar if it is already open.');
+			.setName(this.plugin.t("Show outline / show thumbnail: close the sidebar if it is already open"))
+			.setDesc(this.plugin.t(
+            "Enabling this will allow you to use the same hotkey to close the sidebar if it is already open."
+        ));
 		this.addToggleSetting('executeBuiltinCommandForZoom')
-			.setName('Zoom in / zoom out: when the active file is not PDF, run the built-in "Zoom in" / "Zoom out" command')
-			.setDesc('By turning this on, you can use the same hotkey to zoom in/out a PDF viewer or any other type of view without key conflict.');
+			.setName(this.plugin.t(
+            "Zoom in / zoom out: when the active file is not PDF, run the built-in \"Zoom in\" / \"Zoom out\" command"
+        ))
+			.setDesc(this.plugin.t(
+            "By turning this on, you can use the same hotkey to zoom in/out a PDF viewer or any other type of view without key conflict."
+        ));
 		this.addToggleSetting('executeFontSizeAdjusterCommand')
-			.setName('Zoom in / zoom out: when the active file is not PDF, run Font Size Adjuster\'s "Increment font size" / "Decrement font size" command')
+			.setName(this.plugin.t(
+            "Zoom in / zoom out: when the active file is not PDF, run Font Size Adjuster's \"Increment font size\" / \"Decrement font size\" command"
+        ))
 			.then((setting) => {
 				this.renderMarkdown([
 					'(Requires the [Font Size Adjuster](obsidian://show-plugin?id=font-size) plugin enabled) ',
@@ -2174,7 +2248,9 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 
 
 		this.addHeading('Copy templates', 'template', 'lucide-copy')
-			.setDesc('The template format that will be used when copying a link to a selection or an annotation in PDF viewer. ');
+			.setDesc(this.plugin.t(
+            "The template format that will be used when copying a link to a selection or an annotation in PDF viewer. "
+        ));
 		this.addSetting()
 			.then((setting) => this.renderMarkdown([
 				// 'The template format that will be used when copying a link to a selection or an annotation in PDF viewer. ',
@@ -2205,7 +2281,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				'\n<span style="color: var(--text-warning);">The following variables are deprecated and will be removed in the near future</span>: `linkedFile`, `linkedFileProperties`. Remove them from your templates if you are using them.',
 			], setting.descEl));
 		this.addTextSetting('proxyMDProperty', undefined, () => this.redisplay())
-			.setName('Property to associate a markdown file to a PDF file')
+			.setName(this.plugin.t("Property to associate a markdown file to a PDF file"))
 			.then((setting) => {
 				this.renderMarkdown([
 					'Create a markdown file with this property to associate it with a PDF file. The PDF file is specified by a link, e.g. `[[file.pdf]]`.',
@@ -2219,7 +2295,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				], setting.descEl);
 			});
 		this.addSetting('displayTextFormats')
-			.setName('Display text format')
+			.setName(this.plugin.t("Display text format"))
 			.then((setting) => this.renderMarkdown([
 				// 'For example, the default format is `{{ file.basename }}, page { { page } } `. Another example of a useful format is `{ { file.basename } }, p.{ { pageLabel } } `. ',
 				'This format will be also used when copying a link to a selection or an annotation from the context menu.'
@@ -2227,7 +2303,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			.addButton((button) => {
 				button
 					.setIcon('plus')
-					.setTooltip('Add a new display text format')
+					.setTooltip(this.plugin.t("Add a new display text format"))
 					.onClick(() => {
 						this.plugin.settings.displayTextFormats.push({
 							name: '',
@@ -2242,17 +2318,19 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 		this.addIndexDropdownSetting('defaultDisplayTextFormatIndex', this.plugin.settings.displayTextFormats.map((format) => format.name), undefined, () => {
 			this.plugin.loadStyle();
 		})
-			.setName('Default display text format');
+			.setName(this.plugin.t("Default display text format"));
 		this.addToggleSetting('syncDisplayTextFormat')
-			.setName('Share a single display text format among all PDF viewers')
-			.setDesc('If disabled, you can specify a different display text format for each PDF viewer from the dropdown menu in the PDF toolbar.');
+			.setName(this.plugin.t("Share a single display text format among all PDF viewers"))
+			.setDesc(this.plugin.t(
+            "If disabled, you can specify a different display text format for each PDF viewer from the dropdown menu in the PDF toolbar."
+        ));
 		if (this.plugin.settings.syncDisplayTextFormat) {
 			this.addToggleSetting('syncDefaultDisplayTextFormat')
-				.setName('Share the display text format with newly opened PDF viewers as well');
+				.setName(this.plugin.t("Share the display text format with newly opened PDF viewers as well"));
 		}
 
 		this.addSetting('copyCommands')
-			.setName('Custom copy formats')
+			.setName(this.plugin.t("Custom copy formats"))
 			.then((setting) => this.renderMarkdown([
 				'Customize the format to use when you copy a link by clicking a color palette item or running the commands while selecting a range of text in PDF viewer.',
 				'',
@@ -2270,7 +2348,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			.addButton((button) => {
 				button
 					.setIcon('plus')
-					.setTooltip('Add a new copy command')
+					.setTooltip(this.plugin.t("Add a new copy command"))
 					.onClick(() => {
 						this.plugin.settings.copyCommands.push({
 							name: '',
@@ -2285,47 +2363,63 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 		this.addIndexDropdownSetting('defaultColorPaletteActionIndex', this.plugin.settings.copyCommands.map((command) => command.name), undefined, () => {
 			this.plugin.loadStyle();
 		})
-			.setName('Default action when clicking on color palette');
+			.setName(this.plugin.t("Default action when clicking on color palette"));
 		this.addToggleSetting('syncColorPaletteAction')
-			.setName('Share a single action among all PDF viewers')
-			.setDesc('If disabled, you can specify a different action for each PDF viewer from the dropdown menu in the PDF toolbar.');
+			.setName(this.plugin.t("Share a single action among all PDF viewers"))
+			.setDesc(this.plugin.t(
+            "If disabled, you can specify a different action for each PDF viewer from the dropdown menu in the PDF toolbar."
+        ));
 		if (this.plugin.settings.syncColorPaletteAction) {
 			this.addToggleSetting('syncDefaultColorPaletteAction')
-				.setName('Share the action with newly opened PDF viewers as well');
+				.setName(this.plugin.t("Share the action with newly opened PDF viewers as well"));
 		}
 		this.addToggleSetting('useAnotherCopyTemplateWhenNoSelection', () => this.redisplay())
-			.setName('Use another template when no text is selected')
-			.setDesc('For example, you can use this to copy a link to the page when there is no selection.');
+			.setName(this.plugin.t("Use another template when no text is selected"))
+			.setDesc(this.plugin.t(
+            "For example, you can use this to copy a link to the page when there is no selection."
+        ));
 		if (this.plugin.settings.useAnotherCopyTemplateWhenNoSelection) {
 			this.addTextSetting('copyTemplateWhenNoSelection')
-				.setName('Link copy template used when no text is selected');
+				.setName(this.plugin.t("Link copy template used when no text is selected"));
 		}
 
 
 		this.addHeading('Auto-copy / auto-focus / auto-paste', 'auto', 'lucide-zap')
-			.setDesc('Speed up the process of copying & pasting PDF links to your notes with some automation. Note that you can\'t activate both of auto-focus and auto-paste at the same time.');
+			.setDesc(this.plugin.t(
+            "Speed up the process of copying & pasting PDF links to your notes with some automation. Note that you can't activate both of auto-focus and auto-paste at the same time."
+        ));
 
 		this.addHeading('Auto-copy', 'auto-copy')
-			.setDesc('If enabled, the "Copy link to selection or annotation" command will be triggered automatically every time you select a range of text in a PDF viewer, meaning you don\'t even have to press a hotkey to copy a link.');
+			.setDesc(this.plugin.t(
+            "If enabled, the \"Copy link to selection or annotation\" command will be triggered automatically every time you select a range of text in a PDF viewer, meaning you don't even have to press a hotkey to copy a link."
+        ));
 		this.addToggleSetting('autoCopy', () => this.plugin.autoCopyMode.toggle(this.plugin.settings.autoCopy))
-			.setName('Enable')
-			.setDesc('You can also toggle auto-focus via an icon in the left ribbon menu if the next setting is enabled.');
+			.setName(this.plugin.t("Enable"))
+			.setDesc(this.plugin.t(
+            "You can also toggle auto-focus via an icon in the left ribbon menu if the next setting is enabled."
+        ));
 		this.addToggleSetting('autoCopyToggleRibbonIcon', () => this.redisplay())
-			.setName('Show an icon to toggle auto-copy in the left ribbon menu')
-			.setDesc('You can also toggle this mode via a command. Reload the plugin after changing this setting to take effect.');
+			.setName(this.plugin.t("Show an icon to toggle auto-copy in the left ribbon menu"))
+			.setDesc(this.plugin.t(
+            "You can also toggle this mode via a command. Reload the plugin after changing this setting to take effect."
+        ));
 		if (this.plugin.settings.autoCopyToggleRibbonIcon) {
 			this.addIconSetting('autoCopyIconName', false)
-				.setName('Icon name')
+				.setName(this.plugin.t("Icon name"))
 				.then((setting) => {
-					setting.descEl.appendText(' Reload the plugin after changing this setting to take effect.');
+					setting.descEl.appendText(this.plugin.t(" Reload the plugin after changing this setting to take effect."));
 				});
 		}
 
 		this.addHeading('Auto-focus', 'auto-focus')
-			.setDesc('If enabled, a markdown file will be focused automatically after copying a link to PDF text selection or annotation.');
+			.setDesc(this.plugin.t(
+            "If enabled, a markdown file will be focused automatically after copying a link to PDF text selection or annotation."
+        ));
 		this.addSetting('autoFocus')
-			.setName('Enable')
-			.setDesc('Recommended if you prefer something less agressive than auto-paste. You can also toggle auto-focus via an icon in the left ribbon menu if the next setting is enabled.')
+			.setName(this.plugin.t("Enable"))
+			.setDesc(this.plugin.t(
+            "Recommended if you prefer something less agressive than auto-paste. You can also toggle auto-focus via an icon in the left ribbon menu if the next setting is enabled."
+        ))
 			.addToggle((toggle) => {
 				toggle
 					.setValue(this.plugin.settings.autoFocus)
@@ -2335,23 +2429,29 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 					});
 			});
 		this.addToggleSetting('autoFocusToggleRibbonIcon', () => this.redisplay())
-			.setName('Show an icon to toggle auto-focus in the left ribbon menu')
-			.setDesc('You can also toggle auto-focus via a command. Reload the plugin after changing this setting to take effect.');
+			.setName(this.plugin.t("Show an icon to toggle auto-focus in the left ribbon menu"))
+			.setDesc(this.plugin.t(
+            "You can also toggle auto-focus via a command. Reload the plugin after changing this setting to take effect."
+        ));
 		if (this.plugin.settings.autoFocusToggleRibbonIcon) {
 			this.addIconSetting('autoFocusIconName', false)
-				.setName('Icon name')
+				.setName(this.plugin.t("Icon name"))
 				.then((setting) => {
-					setting.descEl.appendText(' Reload the plugin after changing this setting to take effect.');
+					setting.descEl.appendText(this.plugin.t(" Reload the plugin after changing this setting to take effect."));
 				});
 		}
 		this.addDropdownSetting('autoFocusTarget', AUTO_FOCUS_TARGETS)
-			.setName('Target markdown file to focus on');
+			.setName(this.plugin.t("Target markdown file to focus on"));
 
 		this.addHeading('Auto-paste', 'auto-paste')
-			.setDesc('If enabled, the copied link to PDF text selection or annotation will be automatically pasted into a markdown file right after copying.');
+			.setDesc(this.plugin.t(
+            "If enabled, the copied link to PDF text selection or annotation will be automatically pasted into a markdown file right after copying."
+        ));
 		this.addSetting('autoPaste')
-			.setName('Enable')
-			.setDesc('You can also toggle auto-paste via an icon in the left ribbon menu if the next setting is enabled.')
+			.setName(this.plugin.t("Enable"))
+			.setDesc(this.plugin.t(
+            "You can also toggle auto-paste via an icon in the left ribbon menu if the next setting is enabled."
+        ))
 			.addToggle((toggle) => {
 				toggle
 					.setValue(this.plugin.settings.autoPaste)
@@ -2361,47 +2461,55 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 					});
 			});
 		this.addToggleSetting('autoPasteToggleRibbonIcon', () => this.redisplay())
-			.setName('Show an icon to toggle auto-paste in the left ribbon menu')
-			.setDesc('You can also toggle auto-paste via a command. Reload the plugin after changing this setting to take effect.');
+			.setName(this.plugin.t("Show an icon to toggle auto-paste in the left ribbon menu"))
+			.setDesc(this.plugin.t(
+            "You can also toggle auto-paste via a command. Reload the plugin after changing this setting to take effect."
+        ));
 		if (this.plugin.settings.autoPasteToggleRibbonIcon) {
 			this.addIconSetting('autoPasteIconName', false)
-				.setName('Icon name')
+				.setName(this.plugin.t("Icon name"))
 				.then((setting) => {
-					setting.descEl.appendText(' Reload the plugin after changing this setting to take effect.');
+					setting.descEl.appendText(this.plugin.t(" Reload the plugin after changing this setting to take effect."));
 				});
 		}
 		this.addDropdownSetting('autoPasteTarget', AUTO_FOCUS_TARGETS)
-			.setName('Target markdown file to paste links to');
+			.setName(this.plugin.t("Target markdown file to paste links to"));
 		this.addToggleSetting('focusEditorAfterAutoPaste', () => this.events.trigger('update'))
-			.setName('Focus editor after auto-pasting')
-			.setDesc('If enabled, auto-paste will focus on the editor after pasting.');
+			.setName(this.plugin.t("Focus editor after auto-pasting"))
+			.setDesc(this.plugin.t("If enabled, auto-paste will focus on the editor after pasting."));
 		this.showConditionally(
 			this.addToggleSetting('clearSelectionAfterAutoPaste')
-				.setName('Clear text selection after auto-pasting')
-				.setDesc('If enabled, the text selection in the PDF viewer will be automatically cleared after performing auto-pasting.'),
+				.setName(this.plugin.t("Clear text selection after auto-pasting"))
+				.setDesc(this.plugin.t(
+                "If enabled, the text selection in the PDF viewer will be automatically cleared after performing auto-pasting."
+            )),
 			() => !this.plugin.settings.focusEditorAfterAutoPaste
 		);
 		this.addToggleSetting('respectCursorPositionWhenAutoPaste', () => this.events.trigger('update'))
-			.setName('Respect current cursor position')
-			.setDesc('When enabled, triggering auto-pasting will paste the copied text at the current cursor position if the target note is already opened. If disabled, the text will be always appended to the end of the note.');
+			.setName(this.plugin.t("Respect current cursor position"))
+			.setDesc(this.plugin.t(
+            "When enabled, triggering auto-pasting will paste the copied text at the current cursor position if the target note is already opened. If disabled, the text will be always appended to the end of the note."
+        ));
 		this.showConditionally(
 			this.addToggleSetting('blankLineAboveAppendedContent')
-				.setName('Blank line above the appended content')
-				.setDesc('Because you disabled the option above, auto-pasted content will be added at the end of your note. Enable this option to make sure that you have a blank line between the existing content and the newly added content.'),
+				.setName(this.plugin.t("Blank line above the appended content"))
+				.setDesc(this.plugin.t(
+                "Because you disabled the option above, auto-pasted content will be added at the end of your note. Enable this option to make sure that you have a blank line between the existing content and the newly added content."
+            )),
 			() => !this.plugin.settings.respectCursorPositionWhenAutoPaste
 		);
 
 		this.addHeading('General', 'auto-general')
-			.setDesc('General settings that apply to both auto-focus and auto-paste.');
+			.setDesc(this.plugin.t("General settings that apply to both auto-focus and auto-paste."));
 		this.addToggleSetting('openAutoFocusTargetIfNotOpened', () => this.redisplay())
-			.setName('Open target markdown file if not opened');
+			.setName(this.plugin.t("Open target markdown file if not opened"));
 		if (this.plugin.settings.openAutoFocusTargetIfNotOpened) {
 			this.addDropdownSetting(
 				'howToOpenAutoFocusTargetIfNotOpened',
 				{ ...PANE_TYPE, 'hover-editor': 'Hover Editor' },
 				() => this.redisplay()
 			)
-				.setName('How to open target markdown file when not opened')
+				.setName(this.plugin.t("How to open target markdown file when not opened"))
 				.then((setting) => {
 					this.renderMarkdown(
 						'The "Hover Editor" option is available if the [Hover Editor](obsidian://show-plugin?id=obsidian-hover-editor) plugin is enabled.',
@@ -2415,25 +2523,33 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				});
 			this.showConditionally(
 				this.addToggleSetting('closeHoverEditorWhenLostFocus')
-					.setName('Close Hover Editor when it loses focus')
-					.setDesc('This option will not affect the behavior of Hover Editor outside of PDF++.'),
+					.setName(this.plugin.t("Close Hover Editor when it loses focus"))
+					.setDesc(this.plugin.t(
+                    "This option will not affect the behavior of Hover Editor outside of PDF++."
+                )),
 				() => this.plugin.settings.howToOpenAutoFocusTargetIfNotOpened === 'hover-editor'
 			);
 			this.addToggleSetting('closeSidebarWhenLostFocus')
-				.setName('Auto-hide sidebar when it loses focus after auto-pasting')
-				.setDesc('After auto-pasting into a markdown file opened in the left or right sidebar, the sidebar will be automatically collapsed once it loses focus.');
+				.setName(this.plugin.t("Auto-hide sidebar when it loses focus after auto-pasting"))
+				.setDesc(this.plugin.t(
+                "After auto-pasting into a markdown file opened in the left or right sidebar, the sidebar will be automatically collapsed once it loses focus."
+            ));
 
 			this.addToggleSetting('openAutoFocusTargetInEditingView')
-				.setName('Always open in editing view')
-				.setDesc('This option can be useful especially when you set the previous option to "Hover Editor".');
+				.setName(this.plugin.t("Always open in editing view"))
+				.setDesc(this.plugin.t(
+                "This option can be useful especially when you set the previous option to \"Hover Editor\"."
+            ));
 		}
 		this.addToggleSetting('executeCommandWhenTargetNotIdentified', () => this.redisplay())
-			.setName('Execute command when target file cannot be determined')
-			.setDesc('When PDF++ cannot determine which markdown file to focus on or paste to, it will execute the command specified in the next option to let you pick a target file.');
+			.setName(this.plugin.t("Execute command when target file cannot be determined"))
+			.setDesc(this.plugin.t(
+            "When PDF++ cannot determine which markdown file to focus on or paste to, it will execute the command specified in the next option to let you pick a target file."
+        ));
 		const commandName = this.app.commands.findCommand(`${this.plugin.manifest.id}:create-new-note`)?.name ?? 'PDF++: Create new note for auto-focus or auto-paste';
 		if (this.plugin.settings.executeCommandWhenTargetNotIdentified) {
 			this.addSetting('commandToExecuteWhenTargetNotIdentified')
-				.setName('Command to execute')
+				.setName(this.plugin.t("Command to execute"))
 				.then((setting) => {
 					this.renderMarkdown([
 						'Here\'s some examples of useful commands:',
@@ -2453,18 +2569,24 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 						text.setValue(command.name);
 					} else {
 						text.inputEl.addClass('error');
-						text.setPlaceholder('Command not found');
+						text.setPlaceholder(this.plugin.t("Command not found"));
 					}
 					text.inputEl.size = 30;
 					new CommandSuggest(this, text.inputEl);
 				});
 			this.addSliderSetting('autoPasteTargetDialogTimeoutSec', 1, 60, 1)
-				.setName('[Auto-paste] Maximum time to wait for the command to open the target file (sec)')
-				.setDesc('The link will be auto-pasted into the first markdown file that you open within this time frame after the command is executed. If you don\'t open any markdown file during this time, the auto-paste will not occur. This option is not related to auto-focus.');
+				.setName(this.plugin.t(
+                "[Auto-paste] Maximum time to wait for the command to open the target file (sec)"
+            ))
+				.setDesc(this.plugin.t(
+                "The link will be auto-pasted into the first markdown file that you open within this time frame after the command is executed. If you don't open any markdown file during this time, the auto-paste will not occur. This option is not related to auto-focus."
+            ));
 		}
 
 		this.addHeading(`The "${commandName}" command`, 'create-new-note-command')
-			.setDesc('Creates a new note and opens it in a new pane specified in the "How to open target markdown file when not opened" option.');
+			.setDesc(this.plugin.t(
+            "Creates a new note and opens it in a new pane specified in the \"How to open target markdown file when not opened\" option."
+        ));
 		this.addTextSetting('newFileNameFormat', 'Leave blank not to specify')
 			.setName(`New note title format`)
 			.then(async (setting) => {
@@ -2476,7 +2598,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				setting.descEl.createSpan({ text: ' for the details about these variables.' });
 			});
 		this.addTextSetting('newFileTemplatePath', 'Leave blank not to use a template')
-			.setName('Template file path')
+			.setName(this.plugin.t("Template file path"))
 			.then(async (setting) => {
 				await this.renderMarkdown([
 					'You can leave this blank if you don\'t want to use a template.',
@@ -2510,45 +2632,59 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 
 		this.addHeading('PDF Annotations', 'annot', 'lucide-message-square');
 		this.addToggleSetting('annotationPopupDrag')
-			.setName('Drag & drop annotation popup to insert a link to the annotation')
-			.setDesc('Note that turning on this option disables text selection in the annotation popup (e.g. modified date, author, etc).');
+			.setName(this.plugin.t("Drag & drop annotation popup to insert a link to the annotation"))
+			.setDesc(this.plugin.t(
+            "Note that turning on this option disables text selection in the annotation popup (e.g. modified date, author, etc)."
+        ));
 		this.addToggleSetting('showAnnotationPopupOnHover')
-			.setName('If an annotation has a comment, show the annotation popup on hover')
-			.setDesc('This is the same behavior as the PDF viewers of some web browsers (e.g. Chrome/Firefox). You may have to reopen the PDF file after changing this option.');
+			.setName(this.plugin.t("If an annotation has a comment, show the annotation popup on hover"))
+			.setDesc(this.plugin.t(
+            "This is the same behavior as the PDF viewers of some web browsers (e.g. Chrome/Firefox). You may have to reopen the PDF file after changing this option."
+        ));
 		this.addToggleSetting('renderMarkdownInStickyNote')
-			.setName('Render markdown in annotation popups when the annotation has text contents');
+			.setName(this.plugin.t(
+            "Render markdown in annotation popups when the annotation has text contents"
+        ));
 		if (this.plugin.settings.enablePDFEdit) {
 			this.addSliderSetting('writeHighlightToFileOpacity', 0, 1, 0.01)
-				.setName('Highlight opacity');
+				.setName(this.plugin.t("Highlight opacity"));
 			this.addToggleSetting('defaultWriteFileToggle')
-				.setName('Write highlight to file by default')
-				.setDesc('You can turn this on and off with the toggle button in the PDF viewer toolbar.');
+				.setName(this.plugin.t("Write highlight to file by default"))
+				.setDesc(this.plugin.t(
+                "You can turn this on and off with the toggle button in the PDF viewer toolbar."
+            ));
 			this.addToggleSetting('syncWriteFileToggle')
-				.setName('Share the same toggle state among all PDF viewers')
-				.setDesc('If disabled, you can specify whether to write highlights to files for each PDF viewer.');
+				.setName(this.plugin.t("Share the same toggle state among all PDF viewers"))
+				.setDesc(this.plugin.t(
+                "If disabled, you can specify whether to write highlights to files for each PDF viewer."
+            ));
 			if (this.plugin.settings.syncWriteFileToggle) {
 				this.addToggleSetting('syncDefaultWriteFileToggle')
-					.setName('Share the state with newly opened PDF viewers as well');
+					.setName(this.plugin.t("Share the state with newly opened PDF viewers as well"));
 			}
 			this.addToggleSetting('enableAnnotationContentEdit', () => this.redisplay())
-				.setName('Enable editing annotation contents')
-				.setDesc('If enabled, you can edit the text contents of annotations embedded in PDF files by clicking the "Edit" button in the annotation popup.');
+				.setName(this.plugin.t("Enable editing annotation contents"))
+				.setDesc(this.plugin.t(
+                "If enabled, you can edit the text contents of annotations embedded in PDF files by clicking the \"Edit\" button in the annotation popup."
+            ));
 			this.addToggleSetting('enableAnnotationDeletion', () => this.redisplay())
-				.setName('Enable annotation deletion')
-				.setDesc('If enabled, you can delete annotations embedded in PDF files by clicking the "Delete" button in the annotation popup.');
+				.setName(this.plugin.t("Enable annotation deletion"))
+				.setDesc(this.plugin.t(
+                "If enabled, you can delete annotations embedded in PDF files by clicking the \"Delete\" button in the annotation popup."
+            ));
 			if (this.plugin.settings.enableAnnotationDeletion) {
 				this.addToggleSetting('warnEveryAnnotationDelete', () => this.redisplay())
-					.setName('Always warn when deleting an annotation');
+					.setName(this.plugin.t("Always warn when deleting an annotation"));
 				if (!this.plugin.settings.warnEveryAnnotationDelete) {
 					this.addToggleSetting('warnBacklinkedAnnotationDelete')
-						.setName('Warn when deleting an annotation with backlinks');
+						.setName(this.plugin.t("Warn when deleting an annotation with backlinks"));
 				}
 			}
 		}
 
 
 		this.addHeading('PDF internal links', 'pdf-link', 'link')
-			.setDesc('Make it easier to work with internal links embedded in PDF files.');
+			.setDesc(this.plugin.t("Make it easier to work with internal links embedded in PDF files."));
 		this.addToggleSetting('clickPDFInternalLinkWithModifierKey')
 			.then((setting) => {
 				this.renderMarkdown(
@@ -2558,7 +2694,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			})
 			.then((setting) => {
 				if (this.plugin.requireModKeyForLinkHover(PDFInternalLinkPostProcessor.HOVER_LINK_SOURCE_ID)) setting.setDesc(`You may want to turn this off to avoid conflicts with hover+${modKey}.`);
-				setting.descEl.appendText('Reopen tabs or reload the app after changing this option.');
+				setting.descEl.appendText(this.plugin.t("Reopen tabs or reload the app after changing this option."));
 			});
 		this.addToggleSetting('enableHoverPDFInternalLink', () => this.events.trigger('update'))
 			.setName(`Show a popover preview of PDF internal links by hover(+${modKey})`);
@@ -2567,25 +2703,37 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			() => this.plugin.settings.enableHoverPDFInternalLink
 		);
 		this.addToggleSetting('recordPDFInternalLinkHistory')
-			.setName('Enable history navigation for PDF internal links')
-			.setDesc('When enabled, clicking the "navigate back" (left arrow) button will take you back to the page you were originally viewing before clicking on an internal link in the PDF file.');
+			.setName(this.plugin.t("Enable history navigation for PDF internal links"))
+			.setDesc(this.plugin.t(
+            "When enabled, clicking the \"navigate back\" (left arrow) button will take you back to the page you were originally viewing before clicking on an internal link in the PDF file."
+        ));
 		this.addSetting()
-			.setName('Copy PDF link as Obsidian link')
-			.setDesc('(Requires custom context menu enabled) In the PDF viewer, right-click a PDF-embedded link and then click "Copy PDF link as Obsidian link". It will copy the PDF link as an Obsidian link that you can paste into markdown files. Clicking the pasted link will take you to the same destination as the original PDF link.');
+			.setName(this.plugin.t("Copy PDF link as Obsidian link"))
+			.setDesc(this.plugin.t(
+            "(Requires custom context menu enabled) In the PDF viewer, right-click a PDF-embedded link and then click \"Copy PDF link as Obsidian link\". It will copy the PDF link as an Obsidian link that you can paste into markdown files. Clicking the pasted link will take you to the same destination as the original PDF link."
+        ));
 		this.addSetting()
-			.setName('"Copy link to current page view" command')
-			.setDesc('Running this command while viewing a PDF file will copy a link, clicking which will open the PDF file at the current scroll position and zoom level.');
+			.setName(this.plugin.t("\"Copy link to current page view\" command"))
+			.setDesc(this.plugin.t(
+            "Running this command while viewing a PDF file will copy a link, clicking which will open the PDF file at the current scroll position and zoom level."
+        ));
 		this.addSetting()
-			.setName('Paste copied link to a text selection in a PDF file')
-			.setDesc('(Requires custom context menu & PDF editing enabled) After copying a link by the above actions, you can "paste" it to a selection in PDF to create a PDF internal link. To do this, right-click the selection and click "Paste copied link to selection".');
+			.setName(this.plugin.t("Paste copied link to a text selection in a PDF file"))
+			.setDesc(this.plugin.t(
+            "(Requires custom context menu & PDF editing enabled) After copying a link by the above actions, you can \"paste\" it to a selection in PDF to create a PDF internal link. To do this, right-click the selection and click \"Paste copied link to selection\"."
+        ));
 		if (this.plugin.settings.replaceContextMenu && this.plugin.settings.enablePDFEdit) {
 			this.addToggleSetting('pdfLinkBorder', () => this.redisplay())
-				.setName('Draw borders around internal links')
-				.setDesc('Specify whether PDF internal links that you create by "Paste copied link to selection" should be surrounded by borders.');
+				.setName(this.plugin.t("Draw borders around internal links"))
+				.setDesc(this.plugin.t(
+                "Specify whether PDF internal links that you create by \"Paste copied link to selection\" should be surrounded by borders."
+            ));
 			if (this.plugin.settings.pdfLinkBorder) {
 				this.addColorPickerSetting('pdfLinkColor')
-					.setName('Border color of internal links')
-					.setDesc('Specify the border color of PDF internal links that you create by "Paste copied link to selection".');
+					.setName(this.plugin.t("Border color of internal links"))
+					.setDesc(this.plugin.t(
+                    "Specify the border color of PDF internal links that you create by \"Paste copied link to selection\"."
+                ));
 			}
 		}
 
@@ -2613,7 +2761,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			);
 			this.showConditionally(
 				this.addSetting('anystylePath')
-					.setName('AnyStyle path')
+					.setName(this.plugin.t("AnyStyle path"))
 					.addText((text) => {
 						text.setPlaceholder('anystyle')
 							.setValue(this.plugin.settings.anystylePath)
@@ -2638,8 +2786,10 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 
 			this.showConditionally(
 				this.addTextAreaSetting('citationIdPatterns', undefined, () => this.plugin.setCitationIdRegex())
-					.setName('Citation ID patterns')
-					.setDesc('You don\'t need to care about this option in most use cases - just leave it to the default value. For advanced users: most internal links in PDF files use so-called destination names to specify the target location. This option allows you to specify the regular expressions (separated by line breaks) that determine whether a given internal link is a citation link based on the dsetination name.'),
+					.setName(this.plugin.t("Citation ID patterns"))
+					.setDesc(this.plugin.t(
+                    "You don't need to care about this option in most use cases - just leave it to the default value. For advanced users: most internal links in PDF files use so-called destination names to specify the target location. This option allows you to specify the regular expressions (separated by line breaks) that determine whether a given internal link is a citation link based on the dsetination name."
+                )),
 				() => this.plugin.settings.actionOnCitationHover !== 'none'
 			);
 
@@ -2647,11 +2797,11 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				[
 					this.addDesc('Try turning off the following options if you experience performance issues.'),
 					this.addToggleSetting('enableBibInEmbed')
-						.setName('Enable bibliography extraction in PDF embeds'),
+						.setName(this.plugin.t("Enable bibliography extraction in PDF embeds")),
 					this.addToggleSetting('enableBibInCanvas')
-						.setName('Enable bibliography extraction in Canvas'),
+						.setName(this.plugin.t("Enable bibliography extraction in Canvas")),
 					this.addToggleSetting('enableBibInHoverPopover')
-						.setName('Enable bibliography extraction in hover popover previews'),
+						.setName(this.plugin.t("Enable bibliography extraction in hover popover previews")),
 				],
 				() => this.plugin.settings.actionOnCitationHover !== 'none',
 			);
@@ -2659,7 +2809,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 
 
 		this.addHeading('External links in PDF', 'pdf-external-link', 'external-link')
-			.setDesc('Make it easier to work with external links embedded in PDF files.');
+			.setDesc(this.plugin.t("Make it easier to work with external links embedded in PDF files."));
 		this.addToggleSetting('popoverPreviewOnExternalLinkHover')
 			.setName(`Show a popover preview of external links by hover(+${modKey})`)
 			.then((setting) => {
@@ -2673,19 +2823,23 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 		);
 
 		this.addHeading('PDF sidebar', 'sidebar', 'sidebar-left')
-			.setDesc('General settings for the PDF sidebar. The options specific to the outline and thumbnails are located in the corresponding sections below.');
+			.setDesc(this.plugin.t(
+            "General settings for the PDF sidebar. The options specific to the outline and thumbnails are located in the corresponding sections below."
+        ));
 		this.addToggleSetting('autoHidePDFSidebar')
-			.setName('Click on PDF content to hide sidebar')
-			.setDesc('Requires reopening the tabs after changing this option.');
+			.setName(this.plugin.t("Click on PDF content to hide sidebar"))
+			.setDesc(this.plugin.t("Requires reopening the tabs after changing this option."));
 		this.addEnumDropdownSetting('defaultSidebarView', {
 			[SidebarView.THUMBS]: 'Thumbnails',
 			[SidebarView.OUTLINE]: 'Outline',
 		})
-			.setName('Default sidebar view')
-			.setDesc('Reopen PDFs after changing this option.');
+			.setName(this.plugin.t("Default sidebar view"))
+			.setDesc(this.plugin.t("Reopen PDFs after changing this option."));
 
 		this.addHeading('PDF outline (table of contents)', 'outline', 'lucide-list')
-			.setDesc('Power up the outline view of the built-in PDF viewer: add, rename, or delete items via the right-click menu and the "Add to outline" command, drag & drop items to insert a section link, and more.');
+			.setDesc(this.plugin.t(
+            "Power up the outline view of the built-in PDF viewer: add, rename, or delete items via the right-click menu and the \"Add to outline\" command, drag & drop items to insert a section link, and more."
+        ));
 		this.addToggleSetting('clickOutlineItemWithModifierKey')
 			.then((setting) => {
 				this.renderMarkdown(
@@ -2695,33 +2849,37 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			})
 			.then((setting) => {
 				if (this.plugin.requireModKeyForLinkHover(PDFOutlineItemPostProcessor.HOVER_LINK_SOURCE_ID)) setting.setDesc(`You may want to turn this off to avoid conflicts with hover+${modKey}.`);
-				setting.descEl.appendText('Reopen tabs or reload the app after changing this option.');
+				setting.descEl.appendText(this.plugin.t("Reopen tabs or reload the app after changing this option."));
 			});
 		this.addToggleSetting('popoverPreviewOnOutlineHover', () => this.events.trigger('update'))
 			.setName(`Show popover preview by hover(+${modKey})`)
-			.setDesc('Reopen tabs or reload the app after changing this option.');
+			.setDesc(this.plugin.t("Reopen tabs or reload the app after changing this option."));
 		this.showConditionally(
 			this.addRequireModKeyOnHoverSetting(PDFOutlineItemPostProcessor.HOVER_LINK_SOURCE_ID),
 			() => this.plugin.settings.popoverPreviewOnOutlineHover
 		);
 		this.addToggleSetting('recordHistoryOnOutlineClick')
-			.setName('Record to history when clicking an outline item')
-			.setDesc('Reopen tabs or reload the app after changing this option.');
+			.setName(this.plugin.t("Record to history when clicking an outline item"))
+			.setDesc(this.plugin.t("Reopen tabs or reload the app after changing this option."));
 		this.addToggleSetting('outlineContextMenu')
-			.setName('Replace the built-in context menu in the outline with a custom one')
-			.setDesc('This enables you to insert a section link with a custom format by right-clicking an item in the outline. Moreover, you will be able to add, rename, or delete outline items if PDF modification is enabled.');
+			.setName(this.plugin.t("Replace the built-in context menu in the outline with a custom one"))
+			.setDesc(this.plugin.t(
+            "This enables you to insert a section link with a custom format by right-clicking an item in the outline. Moreover, you will be able to add, rename, or delete outline items if PDF modification is enabled."
+        ));
 		this.addToggleSetting('outlineDrag')
-			.setName('Drag & drop outline item to insert link to section')
-			.setDesc('Grab an item in the outline and drop it to a markdown file to insert a section link. Changing this option requires reopening the tabs or reloading the app.');
+			.setName(this.plugin.t("Drag & drop outline item to insert link to section"))
+			.setDesc(this.plugin.t(
+            "Grab an item in the outline and drop it to a markdown file to insert a section link. Changing this option requires reopening the tabs or reloading the app."
+        ));
 		if (this.plugin.settings.outlineContextMenu || this.plugin.settings.outlineDrag) {
 			this.addTextSetting('outlineLinkDisplayTextFormat')
-				.setName('Display text format')
+				.setName(this.plugin.t("Display text format"))
 				.then((setting) => {
 					const text = setting.components[0] as TextComponent;
 					text.inputEl.size = 30;
 				});
 			this.addTextAreaSetting('outlineLinkCopyFormat')
-				.setName('Copy format')
+				.setName(this.plugin.t("Copy format"))
 				.then((setting) => {
 					const textarea = setting.components[0] as TextAreaComponent;
 					textarea.inputEl.rows = 3;
@@ -2729,38 +2887,40 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				});
 		}
 		this.addHeading('Copy outline as markdown', 'outline-copy')
-			.setDesc('You can copy PDF outline as a markdown list or headings using the commands "Copy outline as markdown list" and "Copy outline as markdown headings".');
+			.setDesc(this.plugin.t(
+            "You can copy PDF outline as a markdown list or headings using the commands \"Copy outline as markdown list\" and \"Copy outline as markdown headings\"."
+        ));
 		this.addTextSetting('copyOutlineAsListDisplayTextFormat')
-			.setName('List: display text format')
+			.setName(this.plugin.t("List: display text format"))
 			.then((setting) => {
 				const text = setting.components[0] as TextComponent;
 				text.inputEl.size = 30;
 			});
 		this.addTextAreaSetting('copyOutlineAsListFormat')
-			.setName('List: copy format')
-			.setDesc('You don\'t need to include leading hyphens in the template.')
+			.setName(this.plugin.t("List: copy format"))
+			.setDesc(this.plugin.t("You don't need to include leading hyphens in the template."))
 			.then((setting) => {
 				const textarea = setting.components[0] as TextAreaComponent;
 				textarea.inputEl.rows = 3;
 				textarea.inputEl.cols = 30;
 			});
 		this.addTextSetting('copyOutlineAsHeadingsDisplayTextFormat')
-			.setName('Headings: display text format')
+			.setName(this.plugin.t("Headings: display text format"))
 			.then((setting) => {
 				const text = setting.components[0] as TextComponent;
 				text.inputEl.size = 30;
 			});
 		this.addTextAreaSetting('copyOutlineAsHeadingsFormat')
-			.setName('Headings: copy format')
-			.setDesc('You don\'t need to include leading hashes in the template.')
+			.setName(this.plugin.t("Headings: copy format"))
+			.setDesc(this.plugin.t("You don't need to include leading hashes in the template."))
 			.then((setting) => {
 				const textarea = setting.components[0] as TextAreaComponent;
 				textarea.inputEl.rows = 3;
 				textarea.inputEl.cols = 30;
 			});
 		this.addSliderSetting('copyOutlineAsHeadingsMinLevel', 1, 6, 1)
-			.setName('Headings: minimum level')
-			.setDesc('The copied headings will start at this level.');
+			.setName(this.plugin.t("Headings: minimum level"))
+			.setDesc(this.plugin.t("The copied headings will start at this level."));
 
 
 		this.addHeading('PDF thumbnails', 'thumbnail', 'lucide-gallery-thumbnails');
@@ -2773,23 +2933,25 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			})
 			.then((setting) => {
 				if (this.plugin.requireModKeyForLinkHover(PDFThumbnailItemPostProcessor.HOVER_LINK_SOURCE_ID)) setting.setDesc(`You may want to turn this off to avoid conflicts with hover+${modKey}`);
-				setting.descEl.appendText('Reopen tabs or reload the app after changing this option.');
+				setting.descEl.appendText(this.plugin.t("Reopen tabs or reload the app after changing this option."));
 			});
 		this.addToggleSetting('popoverPreviewOnThumbnailHover', () => this.events.trigger('update'))
 			.setName(`Show popover preview by hover(+${modKey})`)
-			.setDesc('Reopen tabs or reload the app after changing this option.');
+			.setDesc(this.plugin.t("Reopen tabs or reload the app after changing this option."));
 		this.showConditionally(
 			this.addRequireModKeyOnHoverSetting(PDFThumbnailItemPostProcessor.HOVER_LINK_SOURCE_ID),
 			() => this.plugin.settings.popoverPreviewOnThumbnailHover
 		);
 		this.addToggleSetting('recordHistoryOnThumbnailClick')
-			.setName('Record to history when clicking a thumbnail')
-			.setDesc('Reopen tabs or reload the app after changing this option.');
+			.setName(this.plugin.t("Record to history when clicking a thumbnail"))
+			.setDesc(this.plugin.t("Reopen tabs or reload the app after changing this option."));
 		this.addToggleSetting('thumbnailContextMenu')
-			.setName('Replace the built-in context menu in thumbnails with a custom one')
-			.setDesc('This enables you to copy a page link with a custom display text format specified in the PDF toolbar by right-clicking a thumbnail. Moreover, you will be able to insert, delete, extract pages if PDF modification is enabled.');
+			.setName(this.plugin.t("Replace the built-in context menu in thumbnails with a custom one"))
+			.setDesc(this.plugin.t(
+            "This enables you to copy a page link with a custom display text format specified in the PDF toolbar by right-clicking a thumbnail. Moreover, you will be able to insert, delete, extract pages if PDF modification is enabled."
+        ));
 		this.addToggleSetting('thumbnailDrag')
-			.setName('Drag & drop PDF thumbnail to insert link to page')
+			.setName(this.plugin.t("Drag & drop PDF thumbnail to insert link to page"))
 			.then((setting) => {
 				this.renderMarkdown([
 					'Grab a thumbnail image and drop it to a markdown file to insert a page link. Changing this option requires reopening the tabs or reloading the app.',
@@ -2799,13 +2961,13 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			});
 		if (this.plugin.settings.thumbnailContextMenu || this.plugin.settings.thumbnailDrag) {
 			this.addTextSetting('thumbnailLinkDisplayTextFormat')
-				.setName('Display text format')
+				.setName(this.plugin.t("Display text format"))
 				.then((setting) => {
 					const text = setting.components[0] as TextComponent;
 					text.inputEl.size = 30;
 				});
 			this.addTextAreaSetting('thumbnailLinkCopyFormat')
-				.setName('Copy format')
+				.setName(this.plugin.t("Copy format"))
 				.then((setting) => {
 					const textarea = setting.components[0] as TextAreaComponent;
 					textarea.inputEl.rows = 3;
@@ -2821,21 +2983,25 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				], setting.descEl);
 			});
 		this.addToggleSetting('warnEveryPageDelete', () => this.redisplay())
-			.setName('Always warn when deleting a page');
+			.setName(this.plugin.t("Always warn when deleting a page"));
 		if (!this.plugin.settings.warnEveryPageDelete) {
 			this.addToggleSetting('warnBacklinkedPageDelete')
-				.setName('Warn when deleting a page with backlinks');
+				.setName(this.plugin.t("Warn when deleting a page with backlinks"));
 		}
 		this.addToggleSetting('extractPageInPlace')
-			.setName('Remove the extracted pages from the original PDF by default');
+			.setName(this.plugin.t("Remove the extracted pages from the original PDF by default"));
 		this.addToggleSetting('askExtractPageInPlace')
-			.setName('Ask whether to remove the extracted pages from the original PDF before extracting');
+			.setName(this.plugin.t(
+            "Ask whether to remove the extracted pages from the original PDF before extracting"
+        ));
 		this.addToggleSetting('openAfterExtractPages', () => this.redisplay())
-			.setName('Open extracted PDF file')
-			.setDesc('If enabled, the newly created PDF file will be opened after running the commands "Extract this page to a new file" or "Divide this PDF into two files at this page".');
+			.setName(this.plugin.t("Open extracted PDF file"))
+			.setDesc(this.plugin.t(
+            "If enabled, the newly created PDF file will be opened after running the commands \"Extract this page to a new file\" or \"Divide this PDF into two files at this page\"."
+        ));
 		if (this.plugin.settings.openAfterExtractPages) {
 			this.addDropdownSetting('howToOpenExtractedPDF', PANE_TYPE)
-				.setName('How to open');
+				.setName(this.plugin.t("How to open"));
 		}
 
 		this.addHeading('Page labels', 'page-label')
@@ -2850,20 +3016,22 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				], setting.descEl);
 			});
 		this.addDropdownSetting('pageLabelUpdateWhenInsertPage', PAGE_LABEL_UPDATE_METHODS)
-			.setName('Insert: default page label processing')
-			.setDesc('Applies to the commands "Insert page before/after this page".');
+			.setName(this.plugin.t("Insert: default page label processing"))
+			.setDesc(this.plugin.t("Applies to the commands \"Insert page before/after this page\"."));
 		this.addToggleSetting('askPageLabelUpdateWhenInsertPage')
-			.setName('Insert: ask whether to update');
+			.setName(this.plugin.t("Insert: ask whether to update"));
 		this.addDropdownSetting('pageLabelUpdateWhenDeletePage', PAGE_LABEL_UPDATE_METHODS)
-			.setName('Delete: default page label processing')
-			.setDesc('Applies to the command "Delete this page".');
+			.setName(this.plugin.t("Delete: default page label processing"))
+			.setDesc(this.plugin.t("Applies to the command \"Delete this page\"."));
 		this.addToggleSetting('askPageLabelUpdateWhenDeletePage')
-			.setName('Delete: ask whether to update');
+			.setName(this.plugin.t("Delete: ask whether to update"));
 		this.addDropdownSetting('pageLabelUpdateWhenExtractPage', PAGE_LABEL_UPDATE_METHODS)
-			.setName('Extract: default page label processing')
-			.setDesc('Applies to the commands "Extract this page to a new file" and "Divide this PDF into two files at this page".');
+			.setName(this.plugin.t("Extract: default page label processing"))
+			.setDesc(this.plugin.t(
+            "Applies to the commands \"Extract this page to a new file\" and \"Divide this PDF into two files at this page\"."
+        ));
 		this.addToggleSetting('askPageLabelUpdateWhenExtractPage')
-			.setName('Extract: ask whether to update');
+			.setName(this.plugin.t("Extract: ask whether to update"));
 
 
 		// this.addHeading('Canvas', 'canvas', 'lucide-layout-dashboard')
@@ -2875,33 +3043,41 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 
 		this.addHeading('Opening links to PDF files', 'open-link', 'lucide-book-open');
 		this.addToggleSetting('alwaysRecordHistory')
-			.setName('Always record to history when opening PDF links')
-			.setDesc('By default, the history is recorded only when you open a link to a different PDF file. If enabled, the history will be recorded even when you open a link to the same PDF file as the current one, and you will be able to go back and forth the history by clicking the left/right arrow buttons even within a single PDF file.');
+			.setName(this.plugin.t("Always record to history when opening PDF links"))
+			.setDesc(this.plugin.t(
+            "By default, the history is recorded only when you open a link to a different PDF file. If enabled, the history will be recorded even when you open a link to the same PDF file as the current one, and you will be able to go back and forth the history by clicking the left/right arrow buttons even within a single PDF file."
+        ));
 		this.addToggleSetting('singleTabForSinglePDF', () => this.redisplay())
-			.setName('Don\'t open a single PDF file in multiple tabs')
+			.setName(this.plugin.t("Don't open a single PDF file in multiple tabs"))
 			.then((setting) => this.renderMarkdown(
 				`When opening a link to a PDF file without pressing any [modifier keys](https://help.obsidian.md/User+interface/Use+tabs+in+Obsidian#Open+a+link), a new tab will not be opened if the same file has already been already opened in another tab. Useful for annotating PDFs using a side-by-side view ("Split right"), displaying a PDF in one side and a markdown file in another.`,
 				setting.descEl
 			));
 		if (this.plugin.settings.singleTabForSinglePDF) {
 			this.addToggleSetting('dontActivateAfterOpenPDF')
-				.setName('Don\'t move focus to PDF viewer after opening a PDF link')
-				.setDesc('This option will be ignored when you open a PDF link in a tab in the same split as the PDF viewer.');
+				.setName(this.plugin.t("Don't move focus to PDF viewer after opening a PDF link"))
+				.setDesc(this.plugin.t(
+                "This option will be ignored when you open a PDF link in a tab in the same split as the PDF viewer."
+            ));
 			this.addToggleSetting('highlightExistingTab', () => this.redisplay())
-				.setName('When opening a link to an already opened PDF file, highlight the tab');
+				.setName(this.plugin.t("When opening a link to an already opened PDF file, highlight the tab"));
 			if (this.plugin.settings.highlightExistingTab) {
 				this.addSliderSetting('existingTabHighlightOpacity', 0, 1, 0.01)
-					.setName('Highlight opacity of an existing tab');
+					.setName(this.plugin.t("Highlight opacity of an existing tab"));
 				this.addSliderSetting('existingTabHighlightDuration', 0.1, 10, 0.05)
-					.setName('Highlight duration of an existing tab (sec)');
+					.setName(this.plugin.t("Highlight duration of an existing tab (sec)"));
 			}
 			this.addToggleSetting('dontFitWidthWhenOpenPDFLink', () => this.events.trigger('update'))
-				.setName('Preserve the current zoom level when opening a link to an already opened PDF file')
-				.setDesc('When you open a link to a PDF file that\'s already opened, Obsidian\'s default behavior causes the zoom level to be reset to fit the width of the PDF file to the viewer. If enabled, the current zoom level will be preserved. This option will be ignored in PDF embeds.');
+				.setName(this.plugin.t(
+                "Preserve the current zoom level when opening a link to an already opened PDF file"
+            ))
+				.setDesc(this.plugin.t(
+                "When you open a link to a PDF file that's already opened, Obsidian's default behavior causes the zoom level to be reset to fit the width of the PDF file to the viewer. If enabled, the current zoom level will be preserved. This option will be ignored in PDF embeds."
+            ));
 			this.showConditionally(
 				this.addToggleSetting('preserveCurrentLeftOffsetWhenOpenPDFLink')
-					.setName('Preserve the current horizontal scroll position')
-					.setDesc('This option will be ignored in PDF embeds.'),
+					.setName(this.plugin.t("Preserve the current horizontal scroll position"))
+					.setDesc(this.plugin.t("This option will be ignored in PDF embeds.")),
 				() => this.plugin.settings.dontFitWidthWhenOpenPDFLink
 			);
 		}
@@ -2914,25 +3090,27 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				);
 			});
 		this.addToggleSetting('openLinkNextToExistingPDFTab')
-			.setName('Open PDF links next to an existing PDF tab')
+			.setName(this.plugin.t("Open PDF links next to an existing PDF tab"))
 			.then((setting) => this.renderMarkdown(
 				'If there is a PDF file opened in a tab, clicking a PDF link will first create a new tab next to it and then open the target PDF file in the created tab. This is especially useful when you are spliting the workspace vertically or horizontally and want PDF files to be always opened in one side. This option will be ignored when you press [modifier keys](https://help.obsidian.md/User+interface/Use+tabs+in+Obsidian#Open+a+link) to explicitly specify how to open the link.',
 				setting.descEl
 			));
 		this.addToggleSetting('hoverPDFLinkToOpen')
-			.setName('Open PDF link instead of showing popover preview when target PDF is already opened')
+			.setName(this.plugin.t(
+            "Open PDF link instead of showing popover preview when target PDF is already opened"
+        ))
 			.setDesc(`Press ${getModifierNameInPlatform('Mod').toLowerCase()} while hovering a PDF link to actually open it if the target PDF is already opened in another tab.`);
 		this.addSetting()
-			.setName('Open PDF links with an external app')
+			.setName(this.plugin.t("Open PDF links with an external app"))
 			.setDesc(createFragment((el) => {
-				el.appendText('See the ');
+				el.appendText(this.plugin.t("See the "));
 				el.appendChild(this.createLinkToHeading('external-app'));
-				el.appendText(' section for the details.');
+				el.appendText(this.plugin.t(" section for the details."));
 			}));
 
 
 		this.addSetting()
-			.setName('Clear highlights after a certain amount of time')
+			.setName(this.plugin.t("Clear highlights after a certain amount of time"))
 			.addToggle((toggle) => {
 				toggle.setValue(this.plugin.settings.highlightDuration > 0)
 					.onChange(async (value) => {
@@ -2947,19 +3125,21 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			});
 		if (this.plugin.settings.highlightDuration > 0) {
 			this.addSliderSetting('highlightDuration', 0.1, 10, 0.05)
-				.setName('Highlight duration (sec)');
+				.setName(this.plugin.t("Highlight duration (sec)"));
 		}
 		this.addToggleSetting('ignoreHeightParamInPopoverPreview')
-			.setName('Ignore "height" parameter in popover preview')
-			.setDesc('Obsidian lets you specify the height of a PDF embed by appending "&height=..." to a link, and this also applies to popover previews. Enable this option if you want to ignore the height parameter in popover previews.');
+			.setName(this.plugin.t("Ignore \"height\" parameter in popover preview"))
+			.setDesc(this.plugin.t(
+            "Obsidian lets you specify the height of a PDF embed by appending \"&height=...\" to a link, and this also applies to popover previews. Enable this option if you want to ignore the height parameter in popover previews."
+        ));
 
 
 		this.addHeading('Embedding PDF files', 'embed', 'picture-in-picture-2');
 		this.addToggleSetting('dblclickEmbedToOpenLink', () => this.plugin.loadStyle())
-			.setName('Double click PDF embeds to open links')
-			.setDesc('Double-clicking a PDF embed will open the embedded file.');
+			.setName(this.plugin.t("Double click PDF embeds to open links"))
+			.setDesc(this.plugin.t("Double-clicking a PDF embed will open the embedded file."));
 		this.addToggleSetting('trimSelectionEmbed', () => this.redisplay())
-			.setName('Trim selection/annotation embeds')
+			.setName(this.plugin.t("Trim selection/annotation embeds"))
 			.then((setting) => {
 				this.renderMarkdown([
 					'<span style="color: var(--text-warning);">(Deprecated in favor of the <a href="https://ryotaushio.github.io/obsidian-pdf-plus/embedding-rectangular-selections.html" class="external-link" target="_blank" rel="noopener">rectangular selection embed feature</a> introduced in PDF++ 0.36.0)</span>',
@@ -2968,24 +3148,26 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			});
 		if (this.plugin.settings.trimSelectionEmbed) {
 			this.addSliderSetting('embedMargin', 0, 200, 1)
-				.setName('Selection/annotation embeds margin (px)');
+				.setName(this.plugin.t("Selection/annotation embeds margin (px)"));
 		}
 		this.addToggleSetting('noSidebarInEmbed')
-			.setName('Hide sidebar in PDF embeds or PDF popover previews by default');
+			.setName(this.plugin.t("Hide sidebar in PDF embeds or PDF popover previews by default"));
 		this.addToggleSetting('noSpreadModeInEmbed')
-			.setName('Don\'t display PDF embeds or PDF popover previews in "two page" layout')
-			.setDesc('Regardless of the "two page" layout setting in existing PDF viewer, PDF embeds and PDF popover previews will be always displayed in "single page" layout. You can still turn it on for each embed by clicking the "two page" button in the toolbar, if shown.');
+			.setName(this.plugin.t("Don't display PDF embeds or PDF popover previews in \"two page\" layout"))
+			.setDesc(this.plugin.t(
+            "Regardless of the \"two page\" layout setting in existing PDF viewer, PDF embeds and PDF popover previews will be always displayed in \"single page\" layout. You can still turn it on for each embed by clicking the \"two page\" button in the toolbar, if shown."
+        ));
 		this.addToggleSetting('noTextHighlightsInEmbed')
-			.setName('Don\'t highlight text in text selection embeds');
+			.setName(this.plugin.t("Don't highlight text in text selection embeds"));
 		this.addToggleSetting('noAnnotationHighlightsInEmbed')
-			.setName('Don\'t highlight annotations in annotation embeds');
+			.setName(this.plugin.t("Don't highlight annotations in annotation embeds"));
 		this.addToggleSetting('persistentTextHighlightsInEmbed')
-			.setName('Don\'t clear highlights in text selection embeds');
+			.setName(this.plugin.t("Don't clear highlights in text selection embeds"));
 		this.addToggleSetting('persistentAnnotationHighlightsInEmbed')
-			.setName('Don\'t clear highlights in annotation embeds');
+			.setName(this.plugin.t("Don't clear highlights in annotation embeds"));
 		this.addToggleSetting('embedUnscrollable')
-			.setName('Make PDF embeds with a page specified unscrollable')
-			.setDesc('After changing this option, you need to reopen tabs or reload the app.');
+			.setName(this.plugin.t("Make PDF embeds with a page specified unscrollable"))
+			.setDesc(this.plugin.t("After changing this option, you need to reopen tabs or reload the app."));
 
 
 		this.addHeading('Backlinks pane for PDF files', 'backlink-view', 'links-coming-in')
@@ -2994,17 +3176,25 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				setting.descEl
 			));
 		this.addToggleSetting('filterBacklinksByPageDefault')
-			.setName('Filter backlinks by page by default')
-			.setDesc('You can toggle this on and off with the "Show only backlinks in the current page" button at the top right of the backlinks pane.');
+			.setName(this.plugin.t("Filter backlinks by page by default"))
+			.setDesc(this.plugin.t(
+            "You can toggle this on and off with the \"Show only backlinks in the current page\" button at the top right of the backlinks pane."
+        ));
 		this.addToggleSetting('showBacklinkToPage')
-			.setName('Show backlinks to the entire page')
-			.setDesc('If turned off, only backlinks to specific text selections, annotations or locations will be shown when filtering the backlinks page by page.');
+			.setName(this.plugin.t("Show backlinks to the entire page"))
+			.setDesc(this.plugin.t(
+            "If turned off, only backlinks to specific text selections, annotations or locations will be shown when filtering the backlinks page by page."
+        ));
 		this.addToggleSetting('highlightBacklinksPane')
-			.setName('Hover sync (PDF viewer → Backlinks pane)')
-			.setDesc('Hovering your mouse over highlighted text or annotation will also highlight the corresponding item in the backlink pane.');
+			.setName(this.plugin.t("Hover sync (PDF viewer → Backlinks pane)"))
+			.setDesc(this.plugin.t(
+            "Hovering your mouse over highlighted text or annotation will also highlight the corresponding item in the backlink pane."
+        ));
 		this.addToggleSetting('highlightOnHoverBacklinkPane')
-			.setName('Hover sync (Backlinks pane → PDF viewer)')
-			.setDesc('In the backlinks pane, hover your mouse over an backlink item to highlight the corresponding text or annotation in the PDF viewer. This option requires reopening or switching tabs to take effect.');
+			.setName(this.plugin.t("Hover sync (Backlinks pane → PDF viewer)"))
+			.setDesc(this.plugin.t(
+            "In the backlinks pane, hover your mouse over an backlink item to highlight the corresponding text or annotation in the PDF viewer. This option requires reopening or switching tabs to take effect."
+        ));
 		if (this.plugin.settings.highlightOnHoverBacklinkPane) {
 			this.addDropdownSetting(
 				'backlinkHoverColor',
@@ -3012,8 +3202,10 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				(option) => option || 'PDF++ default',
 				() => this.plugin.loadStyle()
 			)
-				.setName('Highlight color for hover sync (Backlinks pane → PDF viewer)')
-				.setDesc('To add a new color, click the "+" button in the "highlight colors" setting above.');
+				.setName(this.plugin.t("Highlight color for hover sync (Backlinks pane → PDF viewer)"))
+				.setDesc(this.plugin.t(
+                "To add a new color, click the \"+\" button in the \"highlight colors\" setting above."
+            ));
 		}
 
 
@@ -3041,30 +3233,34 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			'default': 'Follow default setting',
 		};
 		this.addDropdownSetting('searchLinkCaseSensitive', searchLinkDisplays)
-			.setName('Case sensitive search');
+			.setName(this.plugin.t("Case sensitive search"));
 		this.addDropdownSetting('searchLinkHighlightAll', searchLinkDisplays)
-			.setName('Highlight all search results');
+			.setName(this.plugin.t("Highlight all search results"));
 		this.addDropdownSetting('searchLinkMatchDiacritics', searchLinkDisplays)
-			.setName('Match diacritics');
+			.setName(this.plugin.t("Match diacritics"));
 		this.addDropdownSetting('searchLinkEntireWord', searchLinkDisplays)
-			.setName('Match whole word');
+			.setName(this.plugin.t("Match whole word"));
 
 
 		this.addHeading('Integration with external apps (desktop-only)', 'external-app', 'lucide-share');
 		this.addToggleSetting('openPDFWithDefaultApp', () => this.redisplay())
-			.setName('Open PDF links with an external app')
-			.setDesc('Open PDF links with the OS-defined default application for PDF files.');
+			.setName(this.plugin.t("Open PDF links with an external app"))
+			.setDesc(this.plugin.t("Open PDF links with the OS-defined default application for PDF files."));
 		if (this.plugin.settings.openPDFWithDefaultApp) {
 			this.addToggleSetting('openPDFWithDefaultAppAndObsidian')
-				.setName('Open PDF links in Obsidian as well')
-				.setDesc('Open the same PDF file both in the default app and Obsidian at the same time.');
+				.setName(this.plugin.t("Open PDF links in Obsidian as well"))
+				.setDesc(this.plugin.t(
+                "Open the same PDF file both in the default app and Obsidian at the same time."
+            ));
 		}
 		this.addToggleSetting('syncWithDefaultApp')
-			.setName('Sync the external app with Obsidian')
-			.setDesc('When you focus on a PDF file in Obsidian, the external app will also focus on the same file.');
+			.setName(this.plugin.t("Sync the external app with Obsidian"))
+			.setDesc(this.plugin.t(
+            "When you focus on a PDF file in Obsidian, the external app will also focus on the same file."
+        ));
 		this.addToggleSetting('focusObsidianAfterOpenPDFWithDefaultApp')
-			.setName('Focus Obsidian after opening a PDF file with an external app')
-			.setDesc('Otherwise, the focus will be moved to the external app.');
+			.setName(this.plugin.t("Focus Obsidian after opening a PDF file with an external app"))
+			.setDesc(this.plugin.t("Otherwise, the focus will be moved to the external app."));
 
 
 		this.addHeading('View Sync', 'view-sync', 'lucide-eye')
@@ -3074,10 +3270,10 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				], setting.descEl);
 			});
 		this.addToggleSetting('viewSyncFollowPageNumber', () => this.redisplay())
-			.setName('Sync page number');
+			.setName(this.plugin.t("Sync page number"));
 		if (this.plugin.settings.viewSyncFollowPageNumber) {
 			this.addSliderSetting('viewSyncPageDebounceInterval', 0.1, 1, 0.05)
-				.setName('Minimum update interval of the View Sync file (sec)');
+				.setName(this.plugin.t("Minimum update interval of the View Sync file (sec)"));
 		}
 
 
@@ -3090,18 +3286,25 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			});
 		this.addAttachmentLocationSetting('dummyFileFolderPath', 'Dummy PDFs', (locationSetting, folderPathSetting, subfolderSetting) => {
 			locationSetting
-				.setName('Default location for new dummy PDF files')
+				.setName(this.plugin.t("Default location for new dummy PDF files"))
 				.setDesc(`Where newly created dummy PDF files are placed. If set to "${NEW_ATTACHMENT_LOCATIONS.obsidian}", dummy files will be saved in the folder specified in Obsidian settings > Files and links > Default location for new attachments.`);
 			folderPathSetting
-				.setName('Dummy file folder path')
-				.setDesc('Place newly created dummy PDF files in this folder.');
+				.setName(this.plugin.t("Dummy file folder path"))
+				.setDesc(this.plugin.t("Place newly created dummy PDF files in this folder."));
 			subfolderSetting
-				.setName('Subfolder name')
-				.setDesc('If your file is under "vault/folder", and you set subfolder name to "attachments", dummy PDF files will be saved to "vault/folder/attachments".');
+				.setName(this.plugin.t("Subfolder name"))
+				.setDesc(this.plugin.t(
+                "If your file is under \"vault/folder\", and you set subfolder name to \"attachments\", dummy PDF files will be saved to \"vault/folder/attachments\"."
+            ));
 		});
 		this.addSetting('modifierToDropExternalPDFToCreateDummy')
-			.setName('Modifier key to create a dummy PDF file on drag & drop')
-			.setDesc('After dragging an external PDF file, drop it on the editor while pressing this modifier key to create a dummy file and insert a link to it. You can drag a URL to a PDF file on the web from within your browser (link, URL bar, bookmark, etc.) or a PDF file on your desktop machine from your file manager (' + (Platform.isMacOS ? 'Finder' : 'File Explorer') + ' etc.). Note that on mobile, you might need to start pressing the modifier key before starting the drag operation.')
+			.setName(this.plugin.t("Modifier key to create a dummy PDF file on drag & drop"))
+			.setDesc(this.plugin.t(
+            "After dragging an external PDF file, drop it on the editor while pressing this modifier key to create a dummy file and insert a link to it. You can drag a URL to a PDF file on the web from within your browser (link, URL bar, bookmark, etc.) or a PDF file on your desktop machine from your file manager ({value0} etc.). Note that on mobile, you might need to start pressing the modifier key before starting the drag operation.",
+            {
+                value0: (Platform.isMacOS ? 'Finder' : 'File Explorer')
+            }
+        ))
 			.addDropdown((dropdown) => {
 				const altOrCtrl = (Platform.isMacOS || Platform.isIosApp) ? 'Alt' : 'Ctrl';
 				for (const keys of [[], ['Shift'], [altOrCtrl], [altOrCtrl, 'Shift']]) {
@@ -3121,8 +3324,10 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 			});
 
 		this.addSetting('externalURIPatterns')
-			.setName('URI patterns for PDF files')
-			.setDesc('Specify the URI pattens for PDFs in regular expressions. When dragging and dropping a URI/URL from your browser to Obsidian\'s editor, it will be used to check if the destination file is a PDF file. If you need multiple patterns, separate them with a new line.')
+			.setName(this.plugin.t("URI patterns for PDF files"))
+			.setDesc(this.plugin.t(
+            "Specify the URI pattens for PDFs in regular expressions. When dragging and dropping a URI/URL from your browser to Obsidian's editor, it will be used to check if the destination file is a PDF file. If you need multiple patterns, separate them with a new line."
+        ))
 			.addTextArea((text) => {
 				text.inputEl.rows = 8;
 				text.inputEl.cols = 30;
@@ -3185,11 +3390,11 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				], setting.descEl);
 			});
 		this.addToggleSetting('vim', () => this.events.trigger('update'))
-			.setName('Enable')
-			.setDesc('Reopen the PDF viewers after changing this option.');
+			.setName(this.plugin.t("Enable"))
+			.setDesc(this.plugin.t("Reopen the PDF viewers after changing this option."));
 		this.showConditionally([
 			this.addTextSetting('vimrcPath', undefined, () => this.plugin.vimrc = null)
-				.setName('Vimrc file path (optional)')
+				.setName(this.plugin.t("Vimrc file path (optional)"))
 				.then(async (setting) => {
 					await this.renderMarkdown([
 						'Only the [Ex commands supported by PDF++](https://github.com/RyotaUshio/obsidian-pdf-plus/blob/main/src/vim/ex-commands.ts) are allowed.',
@@ -3226,7 +3431,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				}),
 			this.addHeading('Visual mode', 'vim-visual'),
 			this.addToggleSetting('vimVisualMotion')
-				.setName('Use motion keys to adjust text selection')
+				.setName(this.plugin.t("Use motion keys to adjust text selection"))
 				.then((setting) => {
 					this.renderMarkdown([
 						'When some text is selected, you can modify the range of selection using the `j,` `k`, `h`, `l`, `w`, `e`, `b`, `0`, `^`, `$`, `H`, and `L` keys, similarly to Vim\'s visual mode (`H`/`L` are mapped to `^`/`$` by default). If disabled, you can use `j`/`k`/`h`/`l`/`0`/`^`/`$`/`H`/`L` keys to scroll the page regardless of text selection. Reload the viewer or the app after changing this option.',
@@ -3240,7 +3445,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				}),
 			this.addHeading('Outline mode', 'vim-outline'),
 			this.addToggleSetting('enableVimOutlineMode')
-				.setName('Enter outline mode when opening PDF outline view')
+				.setName(this.plugin.t("Enter outline mode when opening PDF outline view"))
 				.then((setting) => {
 					this.renderMarkdown([
 						'If enabled, you will enter the outline mode by opening the PDF outline view (from the icon in the toolbar or by `<Tab>`), and you can use the following keybindings, similarly to [Zathura](https://pwmt.org/projects/zathura/)\'s index mode.',
@@ -3259,7 +3464,7 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 					], setting.descEl);
 				}),
 			this.addToggleSetting('vimSmoothOutlineMode')
-				.setName('Smooth motion in outline mode'),
+				.setName(this.plugin.t("Smooth motion in outline mode")),
 			this.addHeading('Command-line mode (experimental)', 'vim-command-line'),
 			this.addSetting()
 				.then((setting) => {
@@ -3288,33 +3493,41 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 					], setting.descEl);
 				}),
 			this.addTextSetting('vimHintChars')
-				.setName('Characters to use in hint mode')
-				.setDesc('They are used preferentially from left to right, so you might want to put the easier-to-reach keys first. This is the same as Tridactyl\'s "hintchars" option.'),
+				.setName(this.plugin.t("Characters to use in hint mode"))
+				.setDesc(this.plugin.t(
+                "They are used preferentially from left to right, so you might want to put the easier-to-reach keys first. This is the same as Tridactyl's \"hintchars\" option."
+            )),
 			this.addTextSetting('vimHintArgs')
-				.setName('Default arguments for the ":hint" Ex command')
-				.setDesc('Space-separated list of "link"/"annot"/"backlink" or "all". Run ":help :hint" for the details.'),
+				.setName(this.plugin.t("Default arguments for the \":hint\" Ex command"))
+				.setDesc(this.plugin.t(
+                "Space-separated list of \"link\"/\"annot\"/\"backlink\" or \"all\". Run \":help :hint\" for the details."
+            )),
 			this.addHeading('Context menu', 'vim-context-menu'),
 			this.addToggleSetting('enableVimInContextMenu')
-				.setName('Enable Vim keys in PDF context menus')
-				.setDesc('If enabled, you can use j/k/h/l keys, instead of the arrow keys, to navigate through context menu items in the PDF viewer.'),
+				.setName(this.plugin.t("Enable Vim keys in PDF context menus"))
+				.setDesc(this.plugin.t(
+                "If enabled, you can use j/k/h/l keys, instead of the arrow keys, to navigate through context menu items in the PDF viewer."
+            )),
 			this.addHeading('Scrolling', 'vim-scroll'),
 			this.addSliderSetting('vimScrollSize', 5, 500, 5)
-				.setName('Scroll size (px) of the jkhl keys')
-				.setDesc('The size of scroll when one of the jkhl keys is pressed once.'),
+				.setName(this.plugin.t("Scroll size (px) of the jkhl keys"))
+				.setDesc(this.plugin.t("The size of scroll when one of the jkhl keys is pressed once.")),
 			this.addToggleSetting('vimLargerScrollSizeWhenZoomIn')
-				.setName('Increase scroll size when zoomed in'),
+				.setName(this.plugin.t("Increase scroll size when zoomed in")),
 			this.addSliderSetting('vimContinuousScrollSpeed', 0.1, 5, 0.1)
-				.setName('Speed of continuous scroll (px per ms)')
-				.setDesc('The speed of scroll when pressing and holding down the jkhl keys.'),
+				.setName(this.plugin.t("Speed of continuous scroll (px per ms)"))
+				.setDesc(this.plugin.t("The speed of scroll when pressing and holding down the jkhl keys.")),
 			this.addToggleSetting('vimSmoothScroll')
-				.setName('Smooth scroll'),
+				.setName(this.plugin.t("Smooth scroll")),
 			this.addHeading('Search', 'vim-search'),
 			this.addToggleSetting('vimHlsearch')
 				.setName('hlsearch')
-				.setDesc('If enabled, all matches will be highlighted.'),
+				.setDesc(this.plugin.t("If enabled, all matches will be highlighted.")),
 			this.addToggleSetting('vimIncsearch')
 				.setName('incsearch')
-				.setDesc('Incremental search: while typing the search query, update the search results after every keystroke. If disabled, the results will be shown only after pressing Enter.')
+				.setDesc(this.plugin.t(
+                "Incremental search: while typing the search query, update the search results after every keystroke. If disabled, the results will be shown only after pressing Enter."
+            ))
 		],
 			() => this.plugin.settings.vim
 		);
@@ -3322,8 +3535,10 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 
 		this.addHeading('Misc', 'misc', 'lucide-more-horizontal');
 		this.addToggleSetting('autoCheckForUpdates', () => this.plugin.checkForUpdatesIfNeeded())
-			.setName('Automatically check for updates')
-			.setDesc('If enabled, PDF++ will automatically check for updates every 24 hours and notify you if a new version is available.');
+			.setName(this.plugin.t("Automatically check for updates"))
+			.setDesc(this.plugin.t(
+            "If enabled, PDF++ will automatically check for updates every 24 hours and notify you if a new version is available."
+        ));
 		this.addToggleSetting('fixObsidianTextSelectionBug')
 			.setName(`Fix Obsidian 1.9's text selection bug`)
 			.then((setting) => {
@@ -3333,18 +3548,22 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				], setting.descEl);
 			});
 		this.addToggleSetting('showStatusInToolbar')
-			.setName('Show status in PDF toolbar')
-			.setDesc('For example, when you copy a link to a text selection in a PDF file, the status "Link copied" will be displayed in the PDF toolbar.');
+			.setName(this.plugin.t("Show status in PDF toolbar"))
+			.setDesc(this.plugin.t(
+            "For example, when you copy a link to a text selection in a PDF file, the status \"Link copied\" will be displayed in the PDF toolbar."
+        ));
 		this.addFileLocationSetting(
 			'newPDFLocation', (setting) => setting
-				.setName('Default location for new PDFs')
-				.setDesc('The "Create new PDF" command will create a new PDF file in the location specified here.'),
+				.setName(this.plugin.t("Default location for new PDFs"))
+				.setDesc(this.plugin.t(
+            "The \"Create new PDF\" command will create a new PDF file in the location specified here."
+        )),
 			'newPDFFolderPath', (setting) => setting
-				.setName('Folder to create new PDFs in')
-				.setDesc('Newly created PDFs will appear under this folder.')
+				.setName(this.plugin.t("Folder to create new PDFs in"))
+				.setDesc(this.plugin.t("Newly created PDFs will appear under this folder."))
 		);
 		this.addToggleSetting('hideReplyAnnotation')
-			.setName('Hide reply annotations')
+			.setName(this.plugin.t("Hide reply annotations"))
 			.then((setting) => {
 				this.renderMarkdown([
 					'Hide annotations that are replies to other annotations in the PDF viewer.',
@@ -3353,18 +3572,26 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 				], setting.descEl);
 			});
 		this.addToggleSetting('hideStampAnnotation')
-			.setName('Disable popups for rubber stamp annotations')
-			.setDesc('A rubber stamp annotation is a type of annotation that displays text or graphics intended to look like a rubber stamp. However, some applications, including iOS/iPadOS\'s "Markup", use this type of annotation also for handwriting. Often, all pieces of handwriting in a single page are grouped into a single rubber stamp annotation, which tends to be so large that it covers the entire page. In this case, annotation popups can be annoying, so you can disable them here.');
+			.setName(this.plugin.t("Disable popups for rubber stamp annotations"))
+			.setDesc(this.plugin.t(
+            "A rubber stamp annotation is a type of annotation that displays text or graphics intended to look like a rubber stamp. However, some applications, including iOS/iPadOS's \"Markup\", use this type of annotation also for handwriting. Often, all pieces of handwriting in a single page are grouped into a single rubber stamp annotation, which tends to be so large that it covers the entire page. In this case, annotation popups can be annoying, so you can disable them here."
+        ));
 		this.addToggleSetting('removeWhitespaceBetweenCJChars')
-			.setName('Remove half-width whitespace between two Chinese/Japanese characters when copying text')
-			.setDesc('Such whitespace can be introduced as a result of poor post-processing of OCR (optical character recognition). Enable this option to remove it when copying links to text selections.');
+			.setName(this.plugin.t(
+            "Remove half-width whitespace between two Chinese/Japanese characters when copying text"
+        ))
+			.setDesc(this.plugin.t(
+            "Such whitespace can be introduced as a result of poor post-processing of OCR (optical character recognition). Enable this option to remove it when copying links to text selections."
+        ));
 		this.addToggleSetting('copyAsSingleLine')
-			.setName('Override the default copy behavior in the PDF viewer')
+			.setName(this.plugin.t("Override the default copy behavior in the PDF viewer"))
 			.then((setting) => {
 				setting.descEl.appendText('If enabled, whenever you copy text from the PDF viewer (using Ctrl/Cmd+C or via context menu), the text will go through the same pre-processing as the "' + this.plugin.lib.commands.stripCommandNamePrefix(this.plugin.lib.commands.getCommand('copy-link-to-selection').name) + '" command before written to the clipboard. The pre-processing includes transforming multi-line text into a single line by removing line breaks (if a word is split across lines, it will be concatenated), which is useful because it prevents the copied text from being split into multiple lines unnaturally. If the previous option is enabled, the whitespace removal will also be applied.');
-				setting.descEl.appendText(' Also note that on mobile devices, the action performed by "Copy" depends on the ');
+				setting.descEl.appendText(this.plugin.t(
+                    " Also note that on mobile devices, the action performed by \"Copy\" depends on the "
+                ));
 				setting.descEl.appendChild(this.createLinkTo('mobileCopyAction'));
-				setting.descEl.appendText(' option.');
+				setting.descEl.appendText(this.plugin.t(" option."));
 			});
 		if (Platform.isDesktopApp) {
 			this.addTextAreaSetting('PATH')
@@ -3375,15 +3602,17 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 						component.inputEl.cols = 30;
 					}
 				})
-				.setName('"PATH" environment variable')
-				.setDesc('Provide the "PATH" environment variable for PDF++ to run shell commands without the full paths specified. In MacOS and Linux, you can run "echo $PATH" in Terminal and then copy & paste the result here. Currently, it will be used only when you run ":!<command>" in Vim mode.');
+				.setName(this.plugin.t("\"PATH\" environment variable"))
+				.setDesc(this.plugin.t(
+                "Provide the \"PATH\" environment variable for PDF++ to run shell commands without the full paths specified. In MacOS and Linux, you can run \"echo $PATH\" in Terminal and then copy & paste the result here. Currently, it will be used only when you run \":!<command>\" in Vim mode."
+            ));
 		}
 
 
 		this.addHeading('Style settings', 'style-settings', 'lucide-settings-2')
-			.setDesc('You can find more options in Style Settings > PDF++.')
+			.setDesc(this.plugin.t("You can find more options in Style Settings > PDF++."))
 			.addButton((button) => {
-				button.setButtonText('Open style settings')
+				button.setButtonText(this.plugin.t("Open style settings"))
 					.onClick(() => {
 						const styleSettingsTab = this.app.setting.pluginTabs.find((tab) => tab.id === 'obsidian-style-settings');
 						if (styleSettingsTab) {

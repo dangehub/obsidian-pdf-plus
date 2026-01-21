@@ -173,17 +173,9 @@ const isCloseTo = (prevLinkEl: HTMLElement, thisLinkEl: HTMLElement) => {
     const xThreshold = yThreshold * 5;
     return (
         // For horizontal text
-        Math.abs((thisRect.top + thisRect.bottom) / 2 - (prevRect.top + prevRect.bottom) / 2) < yThreshold
-        && (
-            Math.abs(thisRect.left - prevRect.right) < xThreshold
-            || Math.abs(thisRect.right - prevRect.left) < xThreshold
-        )
+        (Math.abs((thisRect.top + thisRect.bottom) / 2 - (prevRect.top + prevRect.bottom) / 2) < yThreshold && (Math.abs(thisRect.left - prevRect.right) < xThreshold || Math.abs(thisRect.right - prevRect.left) < xThreshold))
     ) || (
             // For vertical text
-            Math.abs((thisRect.left + thisRect.right) / 2 - (prevRect.left + prevRect.right) / 2) < yThreshold
-            && (
-                Math.abs(thisRect.top - prevRect.bottom) < xThreshold
-                || Math.abs(thisRect.bottom - prevRect.top) < xThreshold
-            )
+            (Math.abs((thisRect.left + thisRect.right) / 2 - (prevRect.left + prevRect.right) / 2) < yThreshold && (Math.abs(thisRect.top - prevRect.bottom) < xThreshold || Math.abs(thisRect.bottom - prevRect.top) < xThreshold))
         );
 };

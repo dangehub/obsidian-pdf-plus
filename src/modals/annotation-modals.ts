@@ -186,8 +186,10 @@ export class PDFAnnotationEditModal extends PDFAnnotationModal {
             let picker: ColorComponent;
             let dropdown: DropdownComponent;
             new Setting(this.contentEl)
-                .setName('Color')
-                .setDesc('You can choose a color from the color picker or select one from your custom named colors.')
+                .setName(this.t("Color"))
+                .setDesc(this.t(
+                "You can choose a color from the color picker or select one from your custom named colors."
+            ))
                 .addColorPicker((_picker) => {
                     picker = _picker;
 
@@ -220,7 +222,7 @@ export class PDFAnnotationEditModal extends PDFAnnotationModal {
     addOpacitySetting() {
         if (this.oldValues.opacity || this.allowNoValue.opacity) {
             new Setting(this.contentEl)
-                .setName('Opacity')
+                .setName(this.t("Opacity"))
                 .addSlider((slider) => {
                     slider
                         .setLimits(0, 1, 0.01)
@@ -236,7 +238,7 @@ export class PDFAnnotationEditModal extends PDFAnnotationModal {
     addBorderWidthSetting() {
         if (this.oldValues.borderWidth || this.allowNoValue.borderWidth) {
             new Setting(this.contentEl)
-                .setName('Draw border')
+                .setName(this.t("Draw border"))
                 .addToggle((toggle) => {
                     toggle.setValue(!!(this.oldValues.borderWidth ?? 1))
                         .onChange((value) => {
@@ -249,7 +251,7 @@ export class PDFAnnotationEditModal extends PDFAnnotationModal {
     addAuthorSetting() {
         if (this.oldValues.author || this.allowNoValue.author) {
             new Setting(this.contentEl)
-                .setName('Annotation author')
+                .setName(this.t("Annotation author"))
                 .addText((text) => {
                     text.setValue(this.oldValues.author ?? 'Author')
                         .onChange((value) => {
@@ -277,7 +279,7 @@ export class PDFAnnotationEditModal extends PDFAnnotationModal {
     addContentsSetting() {
         if (this.oldValues.contents || this.allowNoValue.contents) {
             new Setting(this.contentEl)
-                .setName('Comment')
+                .setName(this.t("Comment"))
                 .then((setting) => {
                     this.previewEl = setting.controlEl.createDiv('preview-container markdown-rendered');
                     if (this.plugin.settings.renderMarkdownInStickyNote) {
@@ -294,7 +296,7 @@ export class PDFAnnotationEditModal extends PDFAnnotationModal {
                                 };
                              });
                                 
-                            el.append('Tip: There is an option called ');
+                            el.append(this.t("Tip: There is an option called "));
                             el.append(anchorEl);
                             el.append('.');
                         }));
@@ -323,7 +325,7 @@ export class PDFAnnotationEditModal extends PDFAnnotationModal {
         new Setting(this.buttonContainerEl)
             .addButton((button) => {
                 button
-                    .setButtonText('Save')
+                    .setButtonText(this.t("Save"))
                     .setCta()
                     .onClick(() => {
                         this.onSaveButtonClick();
@@ -331,7 +333,7 @@ export class PDFAnnotationEditModal extends PDFAnnotationModal {
             })
             .addButton((button) => {
                 button
-                    .setButtonText('Cancel')
+                    .setButtonText(this.t("Cancel"))
                     .onClick(() => this.close());
             })
             .setClass('no-border');
@@ -407,15 +409,15 @@ export class PDFAnnotationDeleteModal extends PDFAnnotationModal {
         super.onOpen();
 
         this.titleEl.setText(`${this.plugin.manifest.name}: delete annotation`);
-        this.contentEl.createEl('p', { text: 'Are you sure you want to delete this annotation?' });
+        this.contentEl.createEl('p', { text: this.t("Are you sure you want to delete this annotation?") });
         if (!this.plugin.settings.warnEveryAnnotationDelete) {
-            this.contentEl.createEl('p', { cls: 'mod-warning', text: 'There are one or more links pointing to this annotation.' });
+            this.contentEl.createEl('p', { cls: 'mod-warning', text: this.t("There are one or more links pointing to this annotation.") });
         }
 
         new Setting(this.contentEl)
             .addButton((button) => {
                 button
-                    .setButtonText('Delete')
+                    .setButtonText(this.t("Delete"))
                     .setWarning()
                     .onClick(() => {
                         this.deleteAnnotation();
@@ -424,7 +426,7 @@ export class PDFAnnotationDeleteModal extends PDFAnnotationModal {
             })
             .addButton((button) => {
                 button
-                    .setButtonText('Cancel')
+                    .setButtonText(this.t("Cancel"))
                     .onClick(() => this.close());
             })
             .then((setting) => setting.setClass('no-border'));

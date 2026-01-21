@@ -40,7 +40,7 @@ export class PDFOutlineTitleModal extends PDFPlusModal {
         this.titleEl.setText(`${this.plugin.manifest.name}: ${this.modalTitle}`);
 
         new Setting(this.contentEl)
-            .setName('Title')
+            .setName(this.t("Title"))
             .addText((text) => {
                 if (this.title !== null) {
                     text.setValue(this.title);
@@ -53,7 +53,7 @@ export class PDFOutlineTitleModal extends PDFPlusModal {
         new Setting(this.contentEl)
             .addButton((button) => {
                 button
-                    .setButtonText('Add')
+                    .setButtonText(this.t("Add"))
                     .setCta()
                     .onClick(() => {
                         this.submitAndClose();
@@ -61,7 +61,7 @@ export class PDFOutlineTitleModal extends PDFPlusModal {
             })
             .addButton((button) => {
                 button
-                    .setButtonText('Cancel')
+                    .setButtonText(this.t("Cancel"))
                     .onClick(() => {
                         this.close();
                     });
@@ -113,7 +113,7 @@ export class PDFOutlineMoveModal extends FuzzySuggestModal<PDFOutlineItem> {
                 }
             }
         });
-        this.setPlaceholder('Type an outline item title');
+        this.setPlaceholder(this.plugin.t("Type an outline item title"));
     }
 
     askDestination() {

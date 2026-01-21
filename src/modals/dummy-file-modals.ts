@@ -35,7 +35,7 @@ export class DummyFileModal extends PDFPlusModal {
             new Setting(div).setDesc(createFragment((el) => {
                 const keys = this.plugin.settings.modifierToDropExternalPDFToCreateDummy;
                 el.appendText(`You can also use ${keys.length ? (keys.map(getModifierNameInPlatform).join('+') + ' +') : ''} drag & drop to create dummy files. `);
-                el.createEl('a', { text: 'Learn more about dummy PDF files', href: 'https://ryotaushio.github.io/obsidian-pdf-plus/external-pdf-files' });
+                el.createEl('a', { text: this.t("Learn more about dummy PDF files"), href: 'https://ryotaushio.github.io/obsidian-pdf-plus/external-pdf-files' });
             }));
             setTimeout(() => {
                 this.modalEl.insertBefore(div, this.contentEl);
@@ -83,8 +83,8 @@ export class DummyFileModal extends PDFPlusModal {
 
     addSourceLocationSetting() {
         return this.addSetting()
-            .setName('Source location')
-            .setDesc('Where the external PDF is located.')
+            .setName(this.t("Source location"))
+            .setDesc(this.t("Where the external PDF is located."))
             .addDropdown((dropdown) => {
                 dropdown
                     .addOptions({
@@ -102,9 +102,9 @@ export class DummyFileModal extends PDFPlusModal {
 
     addFolderSetting() {
         return this.addSetting()
-            .setName('Folder to save the dummy files')
+            .setName(this.t("Folder to save the dummy files"))
             .setDesc(createFragment((el) => {
-                el.appendText('You can specify the default folder in the ');
+                el.appendText(this.t("You can specify the default folder in the "));
                 el.createEl('a', { text: 'settings', href: 'obsidian://pdf-plus?setting=dummyFileFolderPath' });
                 el.appendText('.');
             }))
@@ -120,11 +120,13 @@ export class DummyFileModal extends PDFPlusModal {
 
     addLocalFileSetting() {
         this.addSetting()
-            .setName('Absolute path to the PDF')
-            .setDesc('Type the path in the input box or click the "Browse" button to select the file.')
+            .setName(this.t("Absolute path to the PDF"))
+            .setDesc(this.t(
+            "Type the path in the input box or click the \"Browse\" button to select the file."
+        ))
             .addButton((button) => {
                 button
-                    .setButtonText('Browse')
+                    .setButtonText(this.t("Browse"))
                     .setCta()
                     .onClick(() => {
                         // @ts-ignore
@@ -143,7 +145,7 @@ export class DummyFileModal extends PDFPlusModal {
             .addExtraButton((button) => {
                 button
                     .setIcon('plus')
-                    .setTooltip('Add another file')
+                    .setTooltip(this.t("Add another file"))
                     .onClick(() => {
                         this.uris.push('');
                         this.display();
@@ -155,12 +157,12 @@ export class DummyFileModal extends PDFPlusModal {
 
     addWebFileSetting() {
         this.addSetting()
-            .setName('URL of the PDF')
-            .setDesc('Must start with "https://" or "http://".')
+            .setName(this.t("URL of the PDF"))
+            .setDesc(this.t("Must start with \"https://\" or \"http://\"."))
             .addExtraButton((button) => {
                 button
                     .setIcon('plus')
-                    .setTooltip('Add another URL')
+                    .setTooltip(this.t("Add another URL"))
                     .onClick(() => {
                         this.uris.push('');
                         this.display();
@@ -211,13 +213,13 @@ export class DummyFileModal extends PDFPlusModal {
 
     addButtons() {
         this.contentEl.createDiv('modal-button-container', (buttonContainerEl) => {
-            buttonContainerEl.createEl('button', { text: 'Create', cls: 'mod-cta' }, (buttonEl) => {
+            buttonContainerEl.createEl('button', { text: this.t("Create"), cls: 'mod-cta' }, (buttonEl) => {
                 buttonEl.addEventListener('click', () => {
                     this.submit();
                 });
             });
 
-            buttonContainerEl.createEl('button', { text: 'Cancel' }, (buttonEl) => {
+            buttonContainerEl.createEl('button', { text: this.t("Cancel") }, (buttonEl) => {
                 buttonEl.addEventListener('click', () => {
                     this.close();
                 });

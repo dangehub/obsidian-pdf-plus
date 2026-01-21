@@ -935,7 +935,7 @@ export class PDFPlusCommands extends PDFPlusLibSubmodule {
             let data = '';
 
             (async () => {
-                const doc = this.lib.getPDFDocument(true) ?? await this.lib.loadPDFDocument(file);
+                const doc = this.lib.getPDFDocument(true) ?? (await this.lib.loadPDFDocument(file));
 
                 const highlights = await this.lib.highlight.extract.getAnnotatedTextsInDocument(doc);
 

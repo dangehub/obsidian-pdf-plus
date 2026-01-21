@@ -48,7 +48,7 @@ export class VimVisualMode extends VimBindingsMode {
         };
 
         this.vimScope.registerKeymaps(['visual'], {
-            ...this.settings.vimVisualMotion ? {
+            ...(this.settings.vimVisualMotion ? {
                 'j': visualMotion((n) => this.extendSelectionByLine(n ?? 1)),
                 'k': visualMotion((n) => this.extendSelectionByLine(-(n ?? 1))),
                 'h': visualMotion((n) => this.extendSelectionByChar(n ?? 1, false)),
@@ -104,7 +104,7 @@ export class VimVisualMode extends VimBindingsMode {
                 '0': visualMotion(() => this.extendSelctionToLineBoundary(false)),
                 '^': visualMotion(() => this.extendSelctionToLineBoundary(false)),
                 '$': visualMotion(() => this.extendSelctionToLineBoundary(true)),
-            } : {},
+            } : {}),
             'o': visualMotion(() => {
                 const selection = this.doc.getSelection();
                 if (selection) {

@@ -160,13 +160,13 @@ export class BibliographyManager extends PDFPlusComponent {
                         const msg = `${plugin.manifest.name}: AnyStyle not found at the path "${anystylePath}".`;
                         if (plugin.settings.anystylePath) {
                             const notice = new Notice(msg, 8000);
-                            notice.noticeEl.appendText(' Click ');
+                            notice.noticeEl.appendText(this.t(" Click "));
                             notice.noticeEl.createEl('a', { text: 'here' }, (anchorEl) => {
                                 anchorEl.addEventListener('click', () => {
                                     plugin.openSettingTab().scrollTo('anystylePath');
                                 });
                             });
-                            notice.noticeEl.appendText(' to update the path.');
+                            notice.noticeEl.appendText(this.t(" to update the path."));
                             console.error(msg);
                         }
                         else console.warn(msg);
@@ -252,7 +252,7 @@ class BibliographyTextExtractor {
 
         return this.pageRefToTextContentItemsPromise[refStr] ?? (
             this.pageRefToTextContentItemsPromise[refStr] = (async () => {
-                const pageNumber = await this.doc.getPageIndex(pageRef) + 1;
+                const pageNumber = (await this.doc.getPageIndex(pageRef)) + 1;
                 const page = await this.doc.getPage(pageNumber);
                 const items = (await page.getTextContent()).items as TextContentItem[];
                 return items;
@@ -409,7 +409,7 @@ export class BibliographyDom extends PDFPlusComponent {
 
         this.containerEl.createDiv('button-container', (el) => {
             new ButtonComponent(el)
-                .setButtonText('Google Scholar')
+                .setButtonText(this.t("Google Scholar"))
                 .onClick(() => {
                     const url = this.bib.getGoogleScholarSearchUrlFromDest(this.destId);
                     if (!url) {
@@ -420,7 +420,7 @@ export class BibliographyDom extends PDFPlusComponent {
                 });
             new ExtraButtonComponent(el)
                 .setIcon('lucide-settings')
-                .setTooltip('Customize...')
+                .setTooltip(this.t("Customize..."))
                 .onClick(() => {
                     this.plugin.openSettingTab().scrollToHeading('citation');
                 });

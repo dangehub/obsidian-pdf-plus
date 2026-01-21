@@ -358,7 +358,7 @@ export class PDFPlusLib {
         if (typeof dest === 'string') {
             const destArray = await doc.getDestination(dest) as PDFJsDestArray;
             if (!destArray) return null;
-            dest = this.normalizePDFJsDestArray(destArray, await doc.getPageIndex(destArray[0]) + 1);
+            dest = this.normalizePDFJsDestArray(destArray, (await doc.getPageIndex(destArray[0])) + 1);
         }
 
         return dest;
