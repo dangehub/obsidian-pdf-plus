@@ -601,14 +601,14 @@ export class copyLinkLib extends PDFPlusLibSubmodule {
             activeWindow.setTimeout(() => {
                 if (!isResolved) {
                     const { noticeEl } = new Notice(`${this.plugin.manifest.name}: Could not find the auto-paste target markdown file within ${this.settings.autoPasteTargetDialogTimeoutSec} seconds.`);
-                    noticeEl.appendText(' Click ');
+                    noticeEl.appendText(this.t(" Click "));
                     noticeEl.createEl('a', { text: 'here' }, (anchorEl) => {
                         anchorEl.addEventListener('click', () => {
                             this.plugin.openSettingTab()
                                 .scrollTo('autoPasteTargetDialogTimeoutSec');
                         });
                     });
-                    noticeEl.appendText(' to change the timeout duration.');
+                    noticeEl.appendText(this.t(" to change the timeout duration."));
 
                     this.app.workspace.offref(eventRef);
                     resolve(false);

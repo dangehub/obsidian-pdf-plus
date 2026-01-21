@@ -54,7 +54,7 @@ export class AnnotationWriteFileLib extends PDFPlusLibSubmodule {
             child,
             file: child.file,
             page,
-            ...await this.addAnnotationToTextRange(annotator, child, page, beginIndex, beginOffset, endIndex, endOffset)
+            ...(await this.addAnnotationToTextRange(annotator, child, page, beginIndex, beginOffset, endIndex, endOffset))
         };
     }
 

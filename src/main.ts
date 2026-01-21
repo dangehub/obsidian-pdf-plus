@@ -16,24 +16,29 @@ import { BibliographyManager } from 'bib';
 import { DataviewInlineFieldsModal, withFilesWithInlineFields } from 'lib/dataview';
 
 
+import { initI18n } from "./lang/i18n";
+
+
 export default class PDFPlus extends Plugin {
-	/** The core internal API. Not intended to be used by other plugins. */
-	lib: PDFPlusLib = new PDFPlusLib(this);
-	/** User's preferences. */
-	settings: PDFPlusSettings;
-	/** The plugin setting tab. */
-	settingTab: PDFPlusSettingTab;
-	events: Events = new Events();
-	/** Manages DOMs and event handlers introduced by this plugin. */
-	domManager: DomManager;
-	/** When loaded, just selecting a range of text in a PDF viewer will run the `copy-link-to-selection` command. */
-	autoCopyMode: AutoCopyMode;
-	/** A ribbon icon to toggle auto-focus mode */
-	autoFocusToggleIconEl: HTMLElement | null = null;
-	/** A ribbon icon to toggle auto-paste mode */
-	autoPasteToggleIconEl: HTMLElement | null = null;
-	/** PDF++ relies on monkey-patching several aspects of Obsidian's internals. This property keeps track of the patching status (succeeded or not). */
-	patchStatus = {
+    i18n: any;
+    t: (key: string, params?: any) => string;
+    /** The core internal API. Not intended to be used by other plugins. */
+    lib: PDFPlusLib = new PDFPlusLib(this);
+    /** User's preferences. */
+    settings: PDFPlusSettings;
+    /** The plugin setting tab. */
+    settingTab: PDFPlusSettingTab;
+    events: Events = new Events();
+    /** Manages DOMs and event handlers introduced by this plugin. */
+    domManager: DomManager;
+    /** When loaded, just selecting a range of text in a PDF viewer will run the `copy-link-to-selection` command. */
+    autoCopyMode: AutoCopyMode;
+    /** A ribbon icon to toggle auto-focus mode */
+    autoFocusToggleIconEl: HTMLElement | null = null;
+    /** A ribbon icon to toggle auto-paste mode */
+    autoPasteToggleIconEl: HTMLElement | null = null;
+    /** PDF++ relies on monkey-patching several aspects of Obsidian's internals. This property keeps track of the patching status (succeeded or not). */
+    patchStatus = {
 		workspace: false,
 		pagePreview: false,
 		pdfView: false,
@@ -41,7 +46,7 @@ export default class PDFPlus extends Plugin {
 		pdfOutlineViewer: false,
 		backlink: false
 	};
-	/** 
+    /** 
 	 * When no PDF view or PDF embed is opened at the moment the plugin is loaded, the PDF internals will
 	 * patched when the user opens a PDF link for the first time.
 	 * After patching, the `onPDFInternalsPatchSuccess` function (defined in src/patchers/pdf-internals.ts) will be called,
@@ -52,94 +57,96 @@ export default class PDFPlus extends Plugin {
 	 * Without this, when the user opens a link to PDF selection or annotation, it will not be highlighted (Obsidian-native highlight, not PDF++ highlight)
 	 * properly if it is the first time the user opens a PDF link.
 	 */
-	subpathWhenPatched?: string;
-	classes: {
+    subpathWhenPatched?: string;
+    classes: {
 		PDFView?: Constructor<PDFView>;
 		PDFViewerComponent?: Constructor<PDFViewerComponent>;
 		PDFViewerChild?: Constructor<PDFViewerChild>;
 		PDFEmbed?: Constructor<PDFEmbed>;
 	} = {};
-	/** 
+    /** 
 	 * Tracks the markdown file that a link to a PDF text selection or an annotation was pasted into for the last time. 
 	 * Used for auto-pasting.
 	 */
-	lastPasteFile: TFile | null = null;
-	lastActiveMarkdownFile: TFile | null = null;
-	/** Tracks the PDFViewerChild instance that an annotation popup was rendered on for the last time. */
-	lastAnnotationPopupChild: PDFViewerChild | null = null;
-	/** Stores the file and the explicit destination array corresponding to the last link copied with the "Copy link to current page view" command */
-	lastCopiedDestInfo: { file: TFile, destArray: DestArray } | { file: TFile, destName: string } | null = null;
-	vimrc: string | null = null;
-	citationIdRegex: RegExp;
-	/** Maps a `div.pdf-container` element to the corresponding `PDFViewerChild` object. */
-	// In most use cases of this map, the goal is also achieved by using lib.workspace.iteratePDFViewerChild.
-	// However, **before PDF++ 0.40.18**, a PDF embed inside a Canvas text node cannot be handled by the function, so we needed this map.
-	// As of 0.40.18, the function can handle it, but I will keep this map as it could be advantageous
-	// in terms of performance (it can avoid iteration over all PDFViewerChild objects).
-	// Also, there is a saying "if it ain't broke, don't fix it."
-	pdfViewerChildren: Map<HTMLElement, PDFViewerChild> = new Map();
-	/** Stores all the shown context menu objects. Used to close all visible menus programatically. */
-	shownMenus: Set<Menu> = new Set();
-	textDivFirstIdx: number;
-	/** Whether the current version of Obsidian has the focus bug (see https://forum.obsidian.md/t/pdf-view-loses-focus-after-closing-command-palette-causing-some-commands-to-fail-to-run/97973). */
-	obsidianHasFocusBug: boolean;
-	/** Whether the current version of Obsidian has the text selection bug (see https://github.com/RyotaUshio/obsidian-pdf-plus/discussions/450). */
-	obsidianHasTextSelectionBug: boolean;
-	requiresDataviewInlineFieldsMigration = false;
-	isDebugMode: boolean = false;
+    lastPasteFile: TFile | null = null;
+    lastActiveMarkdownFile: TFile | null = null;
+    /** Tracks the PDFViewerChild instance that an annotation popup was rendered on for the last time. */
+    lastAnnotationPopupChild: PDFViewerChild | null = null;
+    /** Stores the file and the explicit destination array corresponding to the last link copied with the "Copy link to current page view" command */
+    lastCopiedDestInfo: { file: TFile, destArray: DestArray } | { file: TFile, destName: string } | null = null;
+    vimrc: string | null = null;
+    citationIdRegex: RegExp;
+    /** Maps a `div.pdf-container` element to the corresponding `PDFViewerChild` object. */
+    // In most use cases of this map, the goal is also achieved by using lib.workspace.iteratePDFViewerChild.
+    // However, **before PDF++ 0.40.18**, a PDF embed inside a Canvas text node cannot be handled by the function, so we needed this map.
+    // As of 0.40.18, the function can handle it, but I will keep this map as it could be advantageous
+    // in terms of performance (it can avoid iteration over all PDFViewerChild objects).
+    // Also, there is a saying "if it ain't broke, don't fix it."
+    pdfViewerChildren: Map<HTMLElement, PDFViewerChild> = new Map();
+    /** Stores all the shown context menu objects. Used to close all visible menus programatically. */
+    shownMenus: Set<Menu> = new Set();
+    textDivFirstIdx: number;
+    /** Whether the current version of Obsidian has the focus bug (see https://forum.obsidian.md/t/pdf-view-loses-focus-after-closing-command-palette-causing-some-commands-to-fail-to-run/97973). */
+    obsidianHasFocusBug: boolean;
+    /** Whether the current version of Obsidian has the text selection bug (see https://github.com/RyotaUshio/obsidian-pdf-plus/discussions/450). */
+    obsidianHasTextSelectionBug: boolean;
+    requiresDataviewInlineFieldsMigration = false;
+    isDebugMode: boolean = false;
 
-	async onload() {
-		this.checkVersion();
+    async onload() {
+        this.i18n = initI18n(this);
+        this.t = this.i18n.t.bind(this.i18n);
+        this.checkVersion();
 
-		this.addIcons();
+        this.addIcons();
 
-		await loadPdfJs();
+        await loadPdfJs();
 
-		await this.loadSettings();
-		await this.saveSettings();
+        await this.loadSettings();
+        await this.saveSettings();
 
-		this.domManager = this.addChild(new DomManager(this));
-		this.domManager.registerCalloutRenderer();
+        this.domManager = this.addChild(new DomManager(this));
+        this.domManager.registerCalloutRenderer();
 
-		this.registerRibbonIcons();
+        this.registerRibbonIcons();
 
-		this.patchObsidian();
+        this.patchObsidian();
 
-		this.registerPDFEmbedCreator();
+        this.registerPDFEmbedCreator();
 
-		this.registerHoverLinkSources();
+        this.registerHoverLinkSources();
 
-		this.registerCommands();
+        this.registerCommands();
 
-		this.registerGlobalVariables();
+        this.registerGlobalVariables();
 
-		this.registerEvents();
+        this.registerEvents();
 
-		this.startTrackingActiveMarkdownFile();
+        this.startTrackingActiveMarkdownFile();
 
-		this.registerObsidianProtocolHandler('pdf-plus', this.obsidianProtocolHandler.bind(this));
+        this.registerObsidianProtocolHandler('pdf-plus', this.obsidianProtocolHandler.bind(this));
 
-		this.addSettingTab(this.settingTab = new PDFPlusSettingTab(this));
+        this.addSettingTab(this.settingTab = new PDFPlusSettingTab(this));
 
-		this.registerStyleSettings();
+        this.registerStyleSettings();
 
-		this.checkDeprecatedSettings();
-		this.checkDataviewInlineFields();
+        this.checkDeprecatedSettings();
+        this.checkDataviewInlineFields();
 
-		this.registerAutoCheckForUpdates();
-	}
+        this.registerAutoCheckForUpdates();
+    }
 
-	async onunload() {
+    async onunload() {
 		await this.cleanUpResources();
 	}
 
-	/** Perform clean-ups not registered explicitly. */
-	async cleanUpResources() {
+    /** Perform clean-ups not registered explicitly. */
+    async cleanUpResources() {
 		await this.cleanUpAnystyleFiles();
 	}
 
-	/** Clean up the AnyStyle input files and their directory (.obsidian/plugins/pdf-plus/anystyle) */
-	async cleanUpAnystyleFiles() {
+    /** Clean up the AnyStyle input files and their directory (.obsidian/plugins/pdf-plus/anystyle) */
+    async cleanUpAnystyleFiles() {
 		const adapter = this.app.vault.adapter;
 		if (Platform.isDesktopApp && adapter instanceof FileSystemAdapter) {
 			const anyStyleInputDir = this.getAnyStyleInputDir();
@@ -153,7 +160,7 @@ export default class PDFPlus extends Plugin {
 		}
 	}
 
-	checkVersion() {
+    checkVersion() {
 		// See:
 		// https://forum.obsidian.md/t/in-1-8-0-pdf-copy-link-to-selection-fails-to-copy-proper-links-in-some-cases/93545
 		// https://github.com/RyotaUshio/obsidian-pdf-plus/issues/327
@@ -171,22 +178,22 @@ export default class PDFPlus extends Plugin {
 		InstallerVersionModal.openIfNecessary(this);
 	}
 
-	private addIcons() {
+    private addIcons() {
 		// fill="currentColor" is necessary for the icon to inherit the color of the parent element!
 		addIcon('vim', '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial" font-size="48" fill="currentColor" style="letter-spacing:2; font-weight:bold;">VIM</text>');
 	}
 
-	getDefaultSettings() {
+    getDefaultSettings() {
 		// Use structuredClone to ensure DEFAULT_SETTINGS and its properties are intact
 		return structuredClone(DEFAULT_SETTINGS);
 	}
 
-	async restoreDefaultSettings() {
+    async restoreDefaultSettings() {
 		this.settings = this.getDefaultSettings();
 		await this.saveSettings();
 	}
 
-	async loadSettings() {
+    async loadSettings() {
 		this.settings = Object.assign(this.getDefaultSettings(), await this.loadData());
 
 		this.setCitationIdRegex();
@@ -266,7 +273,7 @@ export default class PDFPlus extends Plugin {
 		this.loadContextMenuConfig();
 	}
 
-	private renameSetting(oldId: string, newId: keyof PDFPlusSettings) {
+    private renameSetting(oldId: string, newId: keyof PDFPlusSettings) {
 		if (this.settings.hasOwnProperty(oldId)) {
 			// @ts-ignore
 			this.settings[newId] = this.settings[oldId];
@@ -275,7 +282,7 @@ export default class PDFPlus extends Plugin {
 		}
 	}
 
-	private renameCommand(oldId: string, newId: string) {
+    private renameCommand(oldId: string, newId: string) {
 		const { hotkeyManager } = this.app;
 		const oldHotkeys = hotkeyManager.getHotkeys(oldId);
 		if (oldHotkeys) {
@@ -284,7 +291,7 @@ export default class PDFPlus extends Plugin {
 		}
 	}
 
-	private loadContextMenuConfig() {
+    private loadContextMenuConfig() {
 		const defaultConfig = this.getDefaultSettings().contextMenuConfig;
 		const config: typeof defaultConfig = [];
 		for (const defaultSectionConfig of defaultConfig) {
@@ -295,14 +302,14 @@ export default class PDFPlus extends Plugin {
 		this.settings.contextMenuConfig.push(...config);
 	}
 
-	validateAutoFocusAndAutoPasteSettings() {
+    validateAutoFocusAndAutoPasteSettings() {
 		// We can't have both of them on simultaneously
 		if (this.settings.autoFocus && this.settings.autoPaste) {
 			this.settings.autoFocus = false;
 		}
 	}
 
-	checkDeprecatedSettings() {
+    checkDeprecatedSettings() {
 		if (document.querySelectorAll('.pdf-plus-deprecated-setting-notice').length > 0) {
 			return;
 		}
@@ -314,7 +321,7 @@ export default class PDFPlus extends Plugin {
 					const linkEl = createEl('a', {
 						href: 'obsidian://pdf-plus?setting=' + settingId
 					});
-					el.append('PDF++: ');
+					el.append(this.t("PDF++: "));
 					setMessage(el, linkEl);
 				}));
 			notice.containerEl.addClass('pdf-plus-deprecated-setting-notice');
@@ -325,10 +332,12 @@ export default class PDFPlus extends Plugin {
 
 		if (this.settings.trimSelectionEmbed) {
 			showNotice('trimSelectionEmbed', (el, linkEl) => {
-				el.append('The option ');
+				el.append(this.t("The option "));
 				linkEl.textContent = 'Trim selection/annotation embeds';
 				el.append(linkEl);
-				el.append(' is deprecated and will be removed in the near future. It is recommended to disable it and use the rectangular selection tool instead.');
+				el.append(this.t(
+                    " is deprecated and will be removed in the near future. It is recommended to disable it and use the rectangular selection tool instead."
+                ));
 			});
 		}
 
@@ -360,15 +369,15 @@ export default class PDFPlus extends Plugin {
 
 			if (shouldShowNotice) {
 				showNotice(settingId, (el, linkEl) => {
-					el.append('The template variables ');
+					el.append(this.t("The template variables "));
 					el.createEl('code', {
-						text: 'linkedFile'
+						text: this.t("linkedFile")
 					});
-					el.append(' and ');
+					el.append(this.t(" and "));
 					el.createEl('code', {
-						text: 'linkedFileProperties'
+						text: this.t("linkedFileProperties")
 					});
-					el.append(' are deprecated and will be removed in the near future. Please ');
+					el.append(this.t(" are deprecated and will be removed in the near future. Please "));
 					linkEl.textContent = 'remove them from your templates';
 					el.append(linkEl);
 					el.append('.');
@@ -391,7 +400,7 @@ export default class PDFPlus extends Plugin {
 		settingIdsToCheck.forEach(checkNamedTemplate);
 	}
 
-	async checkDataviewInlineFields() {
+    async checkDataviewInlineFields() {
 		withFilesWithInlineFields(this, (files) => {
 			if (files.length === 0) {
 				this.requiresDataviewInlineFieldsMigration = false;
@@ -404,7 +413,7 @@ export default class PDFPlus extends Plugin {
 				createFragment((el) => el.append(
 					`PDF++: Please consider moving the "${this.settings.proxyMDProperty}" Dataview inline fields to the properties (YAML frontmatter).`,
 					createEl('br'),
-					'Click ',
+					this.t("Click "),
 					createEl('a', {
 						text: 'here'
 					}, (a) => {
@@ -413,7 +422,7 @@ export default class PDFPlus extends Plugin {
 								.open();
 						};
 					}),
-					' for more details.',
+					this.t(" for more details."),
 				)),
 				0
 			);
@@ -424,7 +433,7 @@ export default class PDFPlus extends Plugin {
 		});
 	}
 
-	async saveSettings() {
+    async saveSettings() {
 		const settings: any = Object.assign({}, this.settings);
 
 		// AnyStyle path: save to local storage, not to data.json
@@ -434,32 +443,32 @@ export default class PDFPlus extends Plugin {
 		await this.saveData(settings);
 	}
 
-	loadLocalStorage(key: string) {
+    loadLocalStorage(key: string) {
 		return this.app.loadLocalStorage(this.manifest.id + '-' + key);
 	}
 
-	saveLocalStorage(key: string, value?: any) {
+    saveLocalStorage(key: string, value?: any) {
 		this.app.saveLocalStorage(this.manifest.id + '-' + key, value);
 	}
 
-	setCitationIdRegex() {
+    setCitationIdRegex() {
 		const sources = this.settings.citationIdPatterns
 			.split(/\r?\n/)
 			.filter((line) => line.trim());
 		this.citationIdRegex = new RegExp(sources.join('|'));
 	}
 
-	/**
+    /**
 	 * Tell the Style Settings plugin to parse styles.css on load and unload
 	 * so that the Style Settings pane can be updated.
 	 */
-	private registerStyleSettings() {
+    private registerStyleSettings() {
 		// See https://github.com/mgmeyers/obsidian-style-settings?tab=readme-ov-file#plugin-support
 		this.app.workspace.trigger('parse-style-settings');
 		this.register(() => this.app.workspace.trigger('parse-style-settings'));
 	}
 
-	private registerRibbonIcons() {
+    private registerRibbonIcons() {
 		this.autoCopyMode = new AutoCopyMode(this);
 		this.autoCopyMode.toggle(this.settings.autoCopy);
 		this.register(() => this.autoCopyMode.unload());
@@ -514,7 +523,7 @@ export default class PDFPlus extends Plugin {
 		}
 	}
 
-	toggleAutoFocusRibbonIcon(enable?: boolean) {
+    toggleAutoFocusRibbonIcon(enable?: boolean) {
 		const iconEl = this.autoFocusToggleIconEl;
 		if (iconEl) {
 			enable = enable ?? !iconEl.hasClass('is-active');
@@ -522,7 +531,7 @@ export default class PDFPlus extends Plugin {
 		}
 	}
 
-	toggleAutoPasteRibbonIcon(enable?: boolean) {
+    toggleAutoPasteRibbonIcon(enable?: boolean) {
 		const iconEl = this.autoPasteToggleIconEl;
 		if (iconEl) {
 			enable = enable ?? !iconEl.hasClass('is-active');
@@ -530,7 +539,7 @@ export default class PDFPlus extends Plugin {
 		}
 	}
 
-	async toggleAutoFocus(enable?: boolean, save?: boolean) {
+    async toggleAutoFocus(enable?: boolean, save?: boolean) {
 		enable = enable ?? !this.settings.autoFocus;
 		this.toggleAutoFocusRibbonIcon(enable);
 		this.settings.autoFocus = enable;
@@ -544,7 +553,7 @@ export default class PDFPlus extends Plugin {
 		}
 	}
 
-	async toggleAutoPaste(enable?: boolean, save?: boolean) {
+    async toggleAutoPaste(enable?: boolean, save?: boolean) {
 		enable = enable ?? !this.settings.autoPaste;
 		this.toggleAutoPasteRibbonIcon(enable);
 		this.settings.autoPaste = enable;
@@ -558,7 +567,7 @@ export default class PDFPlus extends Plugin {
 		}
 	}
 
-	private patchObsidian() {
+    private patchObsidian() {
 		this.app.workspace.onLayoutReady(() => {
 			patchWorkspace(this);
 			patchPagePreview(this);
@@ -570,7 +579,7 @@ export default class PDFPlus extends Plugin {
 		this.tryPatchUntilSuccess(patchClipboardManager);
 	}
 
-	tryPatchUntilSuccess(patcher: (plugin: PDFPlus) => boolean, noticeOnFail?: () => Notice | undefined) {
+    tryPatchUntilSuccess(patcher: (plugin: PDFPlus) => boolean, noticeOnFail?: () => Notice | undefined) {
 		this.app.workspace.onLayoutReady(() => {
 			const success = patcher(this);
 			if (!success) {
@@ -588,20 +597,20 @@ export default class PDFPlus extends Plugin {
 		});
 	}
 
-	/** 
+    /** 
 	 * Registers an HTML element that will be refreshed when a style setting is updated
 	 * and will be removed when the plugin gets unloaded. 
 	 */
-	registerEl<HTMLElementType extends HTMLElement>(el: HTMLElementType) {
+    registerEl<HTMLElementType extends HTMLElement>(el: HTMLElementType) {
 		this.register(() => el.remove());
 		return el;
 	}
 
-	loadStyle() {
+    loadStyle() {
 		this.domManager.update();
 	}
 
-	private registerPDFEmbedCreator() {
+    private registerPDFEmbedCreator() {
 		const originalPDFEmbedCreator = this.app.embedRegistry.embedByExtension['pdf'];
 
 		this.register(() => {
@@ -680,7 +689,7 @@ export default class PDFPlus extends Plugin {
 		});
 	}
 
-	private registerGlobalVariable(name: string, value: any, throwError: boolean = true) {
+    private registerGlobalVariable(name: string, value: any, throwError: boolean = true) {
 		if (name in window) {
 			if (throwError) throw new Error(`${this.manifest.name}: Global variable "${name}" already exists.`);
 			else return;
@@ -691,12 +700,12 @@ export default class PDFPlus extends Plugin {
 		this.register(() => delete window[name]);
 	}
 
-	private registerGlobalVariables() {
+    private registerGlobalVariables() {
 		this.registerGlobalVariable('pdfPlus', this, false);
 		this.registerGlobalVariable('pdflib', pdflib, false);
 	}
 
-	private registerEvents() {
+    private registerEvents() {
 		// keep this.pdfViewerChildren up-to-date
 		this.registerEvent(this.app.workspace.on('layout-change', () => {
 			for (const pdfContainerEl of this.pdfViewerChildren.keys()) {
@@ -758,7 +767,7 @@ export default class PDFPlus extends Plugin {
 		this.registerEvent(this.app.workspace.on('editor-drop', (evt, editor, info) => this.lib.dummyFileManager.createDummyFilesOnEditorDrop(evt, editor, info)));
 	}
 
-	registerOneTimeEvent<T extends Events>(events: T, ...[evt, callback, ctx]: OverloadParameters<T['on']>) {
+    registerOneTimeEvent<T extends Events>(events: T, ...[evt, callback, ctx]: OverloadParameters<T['on']>) {
 		const eventRef = events.on(evt, (...args: any[]) => {
 			callback.call(ctx, ...args);
 			events.offref(eventRef);
@@ -766,7 +775,7 @@ export default class PDFPlus extends Plugin {
 		this.registerEvent(eventRef);
 	}
 
-	async checkForUpdatesIfNeeded() {
+    async checkForUpdatesIfNeeded() {
 		if (!this.settings.autoCheckForUpdates) return;
 
 		const result = await this.lib.checkForUpdates({
@@ -776,7 +785,7 @@ export default class PDFPlus extends Plugin {
 			this.app.workspace.onLayoutReady(() => {
 				new Notice(createFragment((el) => {
 					el.append(
-						'PDF++: There is a newer version available! ',
+						this.t("PDF++: There is a newer version available! "),
 						createEl('a', {
 							text: 'Update now',
 							href: 'obsidian://show-plugin?id=pdf-plus',
@@ -787,12 +796,12 @@ export default class PDFPlus extends Plugin {
 		}
 	}
 
-	private registerAutoCheckForUpdates() {
+    private registerAutoCheckForUpdates() {
 		this.checkForUpdatesIfNeeded();
 		this.registerInterval(window.setInterval(() => this.checkForUpdatesIfNeeded(), 1000 * 60 * 60 * 24));
 	}
 
-	private registerHoverLinkSources() {
+    private registerHoverLinkSources() {
 		this.registerHoverLinkSource('pdf-plus', {
 			defaultMod: true,
 			display: 'PDF++: backlink highlights'
@@ -824,11 +833,11 @@ export default class PDFPlus extends Plugin {
 		});
 	}
 
-	private registerCommands() {
+    private registerCommands() {
 		this.lib.commands.registerCommands();
 	}
 
-	private startTrackingActiveMarkdownFile() {
+    private startTrackingActiveMarkdownFile() {
 		const { workspace, vault } = this.app;
 
 		workspace.onLayoutReady(() => {
@@ -862,7 +871,7 @@ export default class PDFPlus extends Plugin {
 		});
 	}
 
-	obsidianProtocolHandler(params: ObsidianProtocolData) {
+    obsidianProtocolHandler(params: ObsidianProtocolData) {
 		if ('create-dummy' in params) {
 			return this.lib.dummyFileManager.createDummyFilesFromObsidianUrl(params);
 		}
@@ -872,40 +881,40 @@ export default class PDFPlus extends Plugin {
 		}
 	}
 
-	on(evt: 'highlight', callback: (data: { type: 'selection' | 'annotation', source: 'obsidian' | 'pdf-plus', pageNumber: number, child: PDFViewerChild }) => any, context?: any): EventRef;
-	on(evt: 'color-palette-state-change', callback: (data: { source: ColorPalette }) => any, context?: any): EventRef;
-	on(evt: 'update-dom', callback: () => any, context?: any): EventRef;
-	on(evt: 'adapt-to-theme-change', callback: (data: { adapt: boolean }) => any, context?: any): EventRef;
+    on(evt: 'highlight', callback: (data: { type: 'selection' | 'annotation', source: 'obsidian' | 'pdf-plus', pageNumber: number, child: PDFViewerChild }) => any, context?: any): EventRef;
+    on(evt: 'color-palette-state-change', callback: (data: { source: ColorPalette }) => any, context?: any): EventRef;
+    on(evt: 'update-dom', callback: () => any, context?: any): EventRef;
+    on(evt: 'adapt-to-theme-change', callback: (data: { adapt: boolean }) => any, context?: any): EventRef;
 
-	on(evt: string, callback: (...data: any) => any, context?: any): EventRef {
+    on(evt: string, callback: (...data: any) => any, context?: any): EventRef {
 		return this.events.on(evt, callback, context);
 	}
 
-	off(evt: string, callback: (...data: any) => any) {
+    off(evt: string, callback: (...data: any) => any) {
 		this.events.off(evt, callback);
 	}
 
-	offref(ref: EventRef) {
+    offref(ref: EventRef) {
 		this.events.offref(ref);
 	}
 
-	trigger(evt: 'highlight', data: { type: 'selection' | 'annotation', source: 'obsidian' | 'pdf-plus', pageNumber: number, child: PDFViewerChild }): void;
-	trigger(evt: 'color-palette-state-change', data: { source: ColorPalette }): void;
-	trigger(evt: 'update-dom'): void;
-	trigger(evt: 'adapt-to-theme-change', data: { adapt: boolean }): void;
+    trigger(evt: 'highlight', data: { type: 'selection' | 'annotation', source: 'obsidian' | 'pdf-plus', pageNumber: number, child: PDFViewerChild }): void;
+    trigger(evt: 'color-palette-state-change', data: { source: ColorPalette }): void;
+    trigger(evt: 'update-dom'): void;
+    trigger(evt: 'adapt-to-theme-change', data: { adapt: boolean }): void;
 
-	trigger(evt: string, ...args: any[]): void {
+    trigger(evt: string, ...args: any[]): void {
 		this.events.trigger(evt, ...args);
 	}
 
-	requireModKeyForLinkHover(id = 'pdf-plus') {
+    requireModKeyForLinkHover(id = 'pdf-plus') {
 		// @ts-ignore
 		return this.app.internalPlugins.plugins['page-preview'].instance.overrides[id]
 			?? this.app.workspace.hoverLinkSources[id]?.defaultMod
 			?? false;
 	}
 
-	openSettingTab(): PDFPlusSettingTab {
+    openSettingTab(): PDFPlusSettingTab {
 		this.app.setting.open();
 		// This `if` check is necessary. If we omit it, the following bug occurs:
 		// https://github.com/RyotaUshio/obsidian-pdf-plus/issues/309
@@ -916,14 +925,14 @@ export default class PDFPlus extends Plugin {
 		return this.settingTab;
 	}
 
-	openHotkeySettingTab(query?: string): SettingTab {
+    openHotkeySettingTab(query?: string): SettingTab {
 		this.app.setting.open();
 		const tab = this.app.setting.openTabById('hotkeys');
 		tab.setQuery(query ?? this.manifest.id);
 		return tab;
 	}
 
-	getAnyStyleInputDir() {
+    getAnyStyleInputDir() {
 		const pdfPlusDirPath = this.manifest.dir;
 		if (pdfPlusDirPath) {
 			return pdfPlusDirPath + '/anystyle';

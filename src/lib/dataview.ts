@@ -129,7 +129,7 @@ export class DataviewInlineFieldsModal extends PDFPlusModal {
 
         this.contentEl.createEl('p', {
             text: createFragment((el) => el.append(
-                'For the ',
+                this.t("For the "),
                 createEl('a', {
                     text: '"Property to associate a markdown file to a PDF file"'
                 }, (a) => {
@@ -138,7 +138,7 @@ export class DataviewInlineFieldsModal extends PDFPlusModal {
                     };
                     setTooltip(a, 'Open in PDF++ settings', { placement: 'top' });
                 }),
-                ' setting, ',
+                this.t(" setting, "),
                 createEl('a', { text: 'Dataview', href: 'obsidian://show-plugin?id=dataview' }),
                 `'s inline field syntax such as `,
                 createEl('code', { text: `${propertyName}:: [[file.pdf]]` }),
@@ -167,7 +167,7 @@ export class DataviewInlineFieldsModal extends PDFPlusModal {
                 (files.length >= 2 ? 'The following files seem to have ' : 'The following file seems to have '),
                 `"${propertyName}" inline fields.`,
                 createEl('br'),
-                'Please consider moving these inline fields to the ',
+                this.t("Please consider moving these inline fields to the "),
                 createEl('a', {
                     text: 'properties (YAML frontmatter)',
                     href: 'https://help.obsidian.md/properties',
@@ -175,7 +175,7 @@ export class DataviewInlineFieldsModal extends PDFPlusModal {
                 }, (a) => {
                     setTooltip(a, 'https://help.obsidian.md/properties', { placement: 'top' });
                 }),
-                ' instead.',
+                this.t(" instead."),
             )),
         });
 
@@ -232,7 +232,7 @@ export class DataviewInlineFieldsModal extends PDFPlusModal {
                     });
             }
             new ButtonComponent(el)
-                .setButtonText('Close')
+                .setButtonText(this.t("Close"))
                 .onClick(() => {
                     this.close();
                 });

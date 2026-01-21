@@ -18,7 +18,7 @@ export class RestoreDefaultModal extends PDFPlusModal {
 
         this.contentEl.createDiv('modal-button-container', (el) => {
             new ButtonComponent(el)
-                .setButtonText('I understand, restore default settings')
+                .setButtonText(this.t("I understand, restore default settings"))
                 .setWarning()
                 .onClick(async () => {
                     await this.plugin.restoreDefaultSettings();
@@ -26,7 +26,7 @@ export class RestoreDefaultModal extends PDFPlusModal {
                     new Notice(`${this.plugin.manifest.name}: Default setting restored. Note that some options require a restart to take effect.`, 6000);
                 });
             new ButtonComponent(el)
-                .setButtonText('Cancel')
+                .setButtonText(this.t("Cancel"))
                 .onClick(() => {
                     this.close();
                 });

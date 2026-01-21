@@ -62,7 +62,7 @@ export class PDFBacklinkIndex extends PDFPlusComponent {
     update(sourcePath: string, cache: CachedMetadata) {
         this.deleteCachesForSourcePath(sourcePath);
 
-        const refs = [...cache.links ?? [], ...cache.embeds ?? [], ...cache.frontmatterLinks ?? []];
+        const refs = [...(cache.links ?? []), ...(cache.embeds ?? []), ...(cache.frontmatterLinks ?? [])];
         for (const ref of refs) {
             const linktext = ref.link;
             const targetFile = this.app.metadataCache.getFirstLinkpathDest(getLinkpath(linktext), sourcePath);
